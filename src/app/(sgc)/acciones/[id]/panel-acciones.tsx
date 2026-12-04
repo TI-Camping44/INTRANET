@@ -33,6 +33,8 @@ export interface EvidenciaDeTarea {
   nombre_archivo: string;
   tamano_bytes: number;
   descripcion: string | null;
+  /** Quién lo subió: decide si la persona puede quitarlo. */
+  subido_por?: string | null;
 }
 
 export interface TareaPlan {
@@ -70,9 +72,20 @@ export interface TareaPlan {
 export function PanelAcciones({
   tareas,
   puedeGestionar,
+  puedeSubirEvidencia,
+  usuarioId,
+  esAdministradorSgc,
 }: {
   tareas: TareaPlan[];
+  /** Cerrar y reabrir las tareas: quien gestiona la acción correctiva. */
   puedeGestionar: boolean;
+  /**
+   * Subir evidencia: cualquiera que no sea un perfil de lectura
+   * (TI-0172). Es otra pregunta que la de arriba: subir no es cerrar.
+   */
+  puedeSubirEvidencia: boolean;
+  usuarioId: string;
+  esAdministradorSgc: boolean;
 }) {
   const router = useRouter();
   const [procesando, definirProcesando] = React.useState<string | null>(null);
@@ -176,7 +189,9 @@ export function PanelAcciones({
             <EvidenciaDeLaTarea
               tareaId={tarea.id}
               adjuntos={tarea.adjuntos ?? []}
-              puedeGestionar={puedeGestionar}
+              puedeSubir={puedeSubirEvidencia}
+              usuarioId={usuarioId}
+              esAdministradorSgc={esAdministradorSgc}
             />
 
             {puedeGestionar ? (
@@ -432,15 +447,25 @@ export function CierreEficacia({
  *
  * El formulario aparece recién al pedirlo. Con cinco tareas, cinco
  * selectores de archivo abiertos convierten el plan en un formulario.
+ *
+ * SUBE CUALQUIERA, QUITA QUIEN SUBIÓ (TI-0172). La evidencia la tiene
+ * quien ejecutó la tarea, así que el botón no depende de gestionar la
+ * acción. La papelera, en cambio, solo aparece en lo que la persona
+ * subió —o para el Administrador SGC—, que es exactamente lo que deja
+ * `adjuntos_baja`: un botón que la base va a rechazar no se dibuja.
  */
 function EvidenciaDeLaTarea({
   tareaId,
   adjuntos,
-  puedeGestionar,
+  puedeSubir,
+  usuarioId,
+  esAdministradorSgc,
 }: {
   tareaId: string;
   adjuntos: EvidenciaDeTarea[];
-  puedeGestionar: boolean;
+  puedeSubir: boolean;
+  usuarioId: string;
+  esAdministradorSgc: boolean;
 }) {
   const router = useRouter();
   const formulario = React.useRef<HTMLFormElement>(null);
@@ -483,7 +508,7 @@ function EvidenciaDeLaTarea({
     }
   }
 
-  if (!puedeGestionar && adjuntos.length === 0) return null;
+  if (!puedeSubir && adjuntos.length === 0) return null;
 
   return (
     <div className="mt-2">
@@ -506,7 +531,7 @@ function EvidenciaDeLaTarea({
                   {describirTamano(adjunto.tamano_bytes)}
                 </span>
               </a>
-              {puedeGestionar ? (
+              {esAdministradorSgc || (puedeSubir && adjunto.subido_por === usuarioId) ? (
                 <button
                   type="button"
                   onClick={() => quitar(adjunto)}
@@ -523,7 +548,7 @@ function EvidenciaDeLaTarea({
         </ul>
       ) : null}
 
-      {puedeGestionar && !abierto ? (
+      {puedeSubir && !abierto ? (
         <button
           type="button"
           onClick={() => definirAbierto(true)}
@@ -534,7 +559,7 @@ function EvidenciaDeLaTarea({
         </button>
       ) : null}
 
-      {puedeGestionar && abierto ? (
+      {puedeSubir && abierto ? (
         <form
           ref={formulario}
           onSubmit={subir}

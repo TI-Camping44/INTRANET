@@ -19,7 +19,13 @@ import {
   TarjetaContenido,
   TarjetaTitulo,
 } from "@/components/ui/tarjeta";
-import { esResponsableDelProceso, esSoloLectura, puedeGestionar, requerirUsuario } from "@/lib/sesion";
+import {
+  esResponsableDelProceso,
+  esSoloLectura,
+  puedeGestionar,
+  puedeSubirEvidenciaDeAccion,
+  requerirUsuario,
+} from "@/lib/sesion";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { estaEjecutada } from "@/lib/acciones";
 import { formatearFecha } from "@/lib/formato";
@@ -113,7 +119,7 @@ export default async function PaginaAccionCorrectiva({ params }: { params: { id:
   const { data: archivos } = filasDelPlan.length
     ? await supabase
         .from("adjuntos")
-        .select("id, entidad_id, nombre_archivo, tamano_bytes, descripcion")
+        .select("id, entidad_id, nombre_archivo, tamano_bytes, descripcion, subido_por")
         .eq("entidad", "nc_acciones")
         .in(
           "entidad_id",
@@ -303,7 +309,13 @@ export default async function PaginaAccionCorrectiva({ params }: { params: { id:
               </TarjetaTitulo>
             </TarjetaCabecera>
             <TarjetaContenido>
-              <PanelAcciones tareas={tareas} puedeGestionar={puedeEditar} />
+              <PanelAcciones
+                tareas={tareas}
+                puedeGestionar={puedeEditar}
+                puedeSubirEvidencia={puedeSubirEvidenciaDeAccion(usuario)}
+                usuarioId={usuario.id}
+                esAdministradorSgc={esCalidad}
+              />
             </TarjetaContenido>
           </Tarjeta>
         </div>

@@ -149,6 +149,31 @@ export function esSoloLectura(usuario: Usuario | null): boolean {
 }
 
 /**
+ * Quien puede subir evidencia a una tarea del plan de una accion
+ * correctiva: todos, menos los dos perfiles de lectura.
+ *
+ * Lo pidio Carlos (Calidad) el 4 de diciembre, en el ticket TI-0172:
+ * hasta ahi solo podia subirla quien gestiona la accion —Calidad, el
+ * detector, el responsable de la desviacion o el del proceso—, asi que
+ * la persona que EJECUTO la tarea tenia que mandarle el archivo por
+ * correo para que alguien lo subiera por ella. La evidencia la tiene
+ * quien hizo el trabajo, y es quien la tiene que cargar.
+ *
+ * SUBIR NO ES CERRAR. Marcar la tarea «ejecutada en plazo» o «fuera de
+ * plazo» sigue siendo de quien gestiona la accion (`puedeEditar` en la
+ * ficha), que es lo que Calidad pidio mantener. Y quitar un archivo es
+ * de quien lo subio o del Administrador SGC: lo resuelve `adjuntos_baja`.
+ *
+ * Direccion y Auditor quedan afuera: los dos miran, no ejecutan. La base
+ * no necesito cambios: `adjuntos_alta` ya dejaba subir a cualquiera que
+ * no sea Direccion; el freno estaba solo en la pantalla.
+ */
+export function puedeSubirEvidenciaDeAccion(usuario: Usuario | null): boolean {
+  if (!usuario) return false;
+  return usuario.rol !== "direccion" && usuario.rol !== "auditor";
+}
+
+/**
  * Quien puede dar de alta una no conformidad: todos, Direccion incluida.
  *
  * ES LA TERCERA ESCRITURA DE DIRECCION, despues del organigrama y de la

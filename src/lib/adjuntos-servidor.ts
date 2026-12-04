@@ -139,8 +139,16 @@ export async function quitarAdjunto(
   const adjunto = data as { bucket: string; ruta: string; nombre_archivo: string } | null;
   if (!adjunto) return { ok: false, error: "El archivo no existe o no tiene acceso." };
 
-  const { error } = await supabase.from("adjuntos").delete().eq("id", adjuntoId);
-  if (error) {
+  // SE PIDE LA FILA BORRADA DE VUELTA. Cuando RLS no deja borrar,
+  // PostgREST no devuelve error: devuelve cero filas. Sin mirar eso, un
+  // archivo ajeno «se quitaba» en pantalla y seguía en la base. Importa
+  // desde el TI-0172, que abrió la subida de evidencia a todos.
+  const { data: borradas, error } = await supabase
+    .from("adjuntos")
+    .delete()
+    .eq("id", adjuntoId)
+    .select("id");
+  if (error || !borradas || borradas.length === 0) {
     return {
       ok: false,
       error:

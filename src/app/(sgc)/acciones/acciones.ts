@@ -2,7 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
-import { esSoloLectura, puedeResponderLaDesviacion, requerirUsuario } from "@/lib/sesion";
+import {
+  esSoloLectura,
+  puedeResponderLaDesviacion,
+  puedeSubirEvidenciaDeAccion,
+  requerirUsuario,
+} from "@/lib/sesion";
 import { departe, notificar } from "@/lib/notificaciones";
 import { depurarInformados, idsAComprobar } from "@/lib/informados";
 import { hoyEnAsuncion } from "@/lib/formato";
@@ -540,8 +545,13 @@ export async function adjuntarEvidenciaAccion(
   datos: FormData,
 ): Promise<ResultadoAccion> {
   const usuario = await requerirUsuario();
-  if (esSoloLectura(usuario)) {
-    return { exito: false, error: "El perfil de Dirección es de solo lectura." };
+  // Cualquiera que no sea un perfil de lectura (TI-0172). Cerrar la
+  // tarea sigue siendo de quien gestiona la accion.
+  if (!puedeSubirEvidenciaDeAccion(usuario)) {
+    return {
+      exito: false,
+      error: "Su perfil es de solo lectura: no puede subir evidencia.",
+    };
   }
 
   const archivos = archivosDelFormulario(datos, "archivos");
@@ -600,8 +610,13 @@ export async function eliminarEvidenciaAccion(
   accionId: string,
 ): Promise<ResultadoAccion> {
   const usuario = await requerirUsuario();
-  if (esSoloLectura(usuario)) {
-    return { exito: false, error: "El perfil de Dirección es de solo lectura." };
+  // Quien puede subir puede quitar lo suyo; quitar lo de otro lo frena
+  // `adjuntos_baja`, que solo lo deja al Administrador SGC.
+  if (!puedeSubirEvidenciaDeAccion(usuario)) {
+    return {
+      exito: false,
+      error: "Su perfil es de solo lectura: no puede quitar evidencia.",
+    };
   }
 
   const supabase = crearClienteServidor();
