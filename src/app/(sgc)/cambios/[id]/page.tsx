@@ -38,15 +38,10 @@ interface Cambio {
   proposito: string;
   impacto_integridad_sgc: string;
   recursos_necesarios: string;
-  comunicacion_destinatarios: string[] | null;
-  comunicacion_cuando: string;
-  comunicacion_canal: string;
   indicador_exito: string;
   criterio_exito: string;
   fecha_revision: string;
   seguimiento_metodo: string;
-  eficacia_metodo: string;
-  fecha_evaluacion_eficacia: string;
   fecha_aprobacion: string | null;
   motivo_rechazo: string | null;
   fecha_implementacion: string | null;
@@ -66,10 +61,9 @@ interface Cambio {
 }
 
 const CAMPOS = "id, codigo, titulo, estado, proposito, "
-  + "impacto_integridad_sgc, recursos_necesarios, comunicacion_destinatarios, "
-  + "comunicacion_cuando, comunicacion_canal, "
-  + "indicador_exito, criterio_exito, fecha_revision, seguimiento_metodo, eficacia_metodo, "
-  + "fecha_evaluacion_eficacia, fecha_solicitud, motivo_rechazo, "
+  + "impacto_integridad_sgc, recursos_necesarios, "
+  + "indicador_exito, criterio_exito, fecha_revision, seguimiento_metodo, "
+  + "fecha_solicitud, motivo_rechazo, "
   + "fecha_implementacion, capacitacion_detalle, resultado, seguimiento_observacion, decision, "
   + "fecha_seguimiento, documentacion_actualizada, requiere_actualizar_documentacion, "
   + "no_conformidad:no_conformidad_id (id, codigo), "
@@ -182,31 +176,6 @@ export default async function PaginaCambio({ params }: { params: { id: string } 
 
           <Tarjeta>
             <TarjetaCabecera>
-              <TarjetaTitulo>Plan de comunicación</TarjetaTitulo>
-            </TarjetaCabecera>
-            <TarjetaContenido className="grid gap-3 sm:grid-cols-3">
-              {/* Los destinatarios son varios desde el 14 de diciembre.
-                  Se listan de a uno y no unidos por comas: una lista se
-                  cuenta de un vistazo y una frase hay que leerla. */}
-              <div>
-                <p className={ROTULO}>A quiénes</p>
-                {(cambio.comunicacion_destinatarios ?? []).length > 0 ? (
-                  <ul className="mt-0.5 space-y-0.5 text-xs">
-                    {(cambio.comunicacion_destinatarios ?? []).map((quien) => (
-                      <li key={quien}>{quien}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-0.5 text-xs text-atenuado-contraste">—</p>
-                )}
-              </div>
-              <Bloque titulo="Cuándo" texto={cambio.comunicacion_cuando} />
-              <Bloque titulo="Por qué canal" texto={cambio.comunicacion_canal} />
-            </TarjetaContenido>
-          </Tarjeta>
-
-          <Tarjeta>
-            <TarjetaCabecera>
               <TarjetaTitulo>Cómo se sabe si funcionó</TarjetaTitulo>
             </TarjetaCabecera>
             <TarjetaContenido className="grid gap-3 sm:grid-cols-2">
@@ -220,15 +189,6 @@ export default async function PaginaCambio({ params }: { params: { id: string } 
               <Bloque
                 titulo="Fecha de revisión de los resultados"
                 texto={formatearFecha(cambio.fecha_revision)}
-              />
-              <Bloque
-                titulo="Fecha de evaluación de la eficacia"
-                texto={formatearFecha(cambio.fecha_evaluacion_eficacia)}
-              />
-              <Bloque
-                titulo="Cómo se evaluará la eficacia"
-                texto={cambio.eficacia_metodo}
-                className="sm:col-span-2"
               />
             </TarjetaContenido>
           </Tarjeta>

@@ -43,9 +43,7 @@ export default async function PaginaEditarCambio({
     .select(
       "id, codigo, titulo, estado, responsable_id, proposito," +
         " impacto_integridad_sgc, recursos_necesarios," +
-        " comunicacion_destinatarios, comunicacion_cuando, comunicacion_canal," +
-        " indicador_exito, criterio_exito, fecha_revision," +
-        " seguimiento_metodo, eficacia_metodo, fecha_evaluacion_eficacia",
+        " indicador_exito, criterio_exito, fecha_revision, seguimiento_metodo",
     )
     .eq("id", params.id)
     .maybeSingle();

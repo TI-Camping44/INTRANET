@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Boton } from "@/components/ui/boton";
@@ -26,41 +25,38 @@ export interface CambioInicial {
   proposito: string;
   impacto_integridad_sgc: string;
   recursos_necesarios: string;
-  comunicacion_destinatarios: string[] | null;
-  comunicacion_cuando: string;
-  comunicacion_canal: string;
   indicador_exito: string;
   criterio_exito: string;
   fecha_revision: string;
   seguimiento_metodo: string;
-  eficacia_metodo: string;
-  fecha_evaluacion_eficacia: string;
-}
-
-/** Una fila del plan de comunicación, con su identidad propia. */
-interface Destinatario {
-  clave: number;
-  valor: string;
 }
 
 /**
  * Alta y edición de un cambio significativo.
  *
  * EL ORDEN ES EL DEL PROCEDIMIENTO, no el de la tabla: qué se cambia,
- * para qué, qué hace falta, a quién se avisa, y cómo se va a saber si
- * funcionó. Quien lo completa de arriba abajo termina habiendo pensado
- * el cambio, que es el punto.
+ * para qué, qué hace falta, y cómo se va a saber si funcionó. Quien lo
+ * completa de arriba abajo termina habiendo pensado el cambio, que es el
+ * punto.
  *
  * ES EL MISMO FORMULARIO PARA ALTA Y EDICIÓN. Dos formularios con los
  * mismos campos son dos lugares donde agregar el campo siguiente, y uno
  * de los dos se olvida.
  *
- * QUÉ SALIÓ EL 14 DE DICIEMBRE, por pedido de Calidad: el tipo de
- * cambio, el proceso afectado, las responsabilidades a asignar y la
- * casilla de material controlado con su impacto en la trazabilidad. El
- * propósito y las consecuencias potenciales, que eran dos campos,
- * quedaron en uno solo. Las columnas siguen en la base; lo que se sacó
- * es la pregunta.
+ * QUÉ SALIÓ EL 14 DE DICIEMBRE, por pedido de Calidad, en dos vueltas
+ * del mismo día. En la primera: el tipo de cambio, el proceso afectado,
+ * las responsabilidades a asignar y la casilla de material controlado
+ * con su impacto en la trazabilidad; el propósito y las consecuencias
+ * potenciales, que eran dos campos, quedaron en uno solo. En la segunda:
+ * el plan de comunicación entero —a quiénes, cuándo y por qué canal— y
+ * los dos campos de evaluación de la eficacia, que habían entrado esa
+ * misma mañana. Las columnas siguen en la base; lo que se sacó es la
+ * pregunta.
+ *
+ * LO QUE QUEDA DEL SEGUIMIENTO ES UN SOLO MOMENTO. Antes eran dos
+ * fechas —revisar los resultados y evaluar la eficacia—; hoy queda la
+ * revisión, que es lo que convierte esto en un seguimiento y no en un
+ * aviso. Si el cambio sirvió se declara al cerrarlo, en la ficha.
  */
 export function FormularioCambio({
   personas,
@@ -72,40 +68,6 @@ export function FormularioCambio({
   const router = useRouter();
   const [enviando, definirEnviando] = React.useState(false);
   const [error, definirError] = React.useState<string | null>(null);
-
-  // EL PLAN DE COMUNICACIÓN ARRANCA CON UNO. Es lo que pidió Calidad:
-  // uno por omisión y el botón para sumar los que hagan falta. Las filas
-  // son controladas y llevan su propia clave, no el índice: con el
-  // índice, borrar la primera le corre el valor a todas las de abajo.
-  const [destinatarios, definirDestinatarios] = React.useState<Destinatario[]>(() => {
-    const cargados = (inicial?.comunicacion_destinatarios ?? []).filter((uno) => uno.trim());
-    const base = cargados.length > 0 ? cargados : [""];
-    return base.map((valor, posicion) => ({ clave: posicion, valor }));
-  });
-
-  // LA CLAVE SALE DE LAS FILAS Y NO DE UN CONTADOR APARTE. Con un `ref`
-  // que se incrementaba adentro del actualizador de estado, React en
-  // modo estricto lo ejecutaba dos veces y las claves saltaban de 0 a 2:
-  // un actualizador tiene que ser puro. Acá se calcula de lo que ya hay,
-  // así la misma entrada da siempre el mismo resultado.
-  function agregarDestinatario() {
-    definirDestinatarios((filas) => [
-      ...filas,
-      { clave: filas.reduce((mayor, fila) => Math.max(mayor, fila.clave), -1) + 1, valor: "" },
-    ]);
-  }
-
-  function quitarDestinatario(clave: number) {
-    definirDestinatarios((filas) =>
-      filas.length <= 1 ? filas : filas.filter((fila) => fila.clave !== clave),
-    );
-  }
-
-  function escribirDestinatario(clave: number, valor: string) {
-    definirDestinatarios((filas) =>
-      filas.map((fila) => (fila.clave === clave ? { ...fila, valor } : fila)),
-    );
-  }
 
   async function guardar(evento: React.FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -221,115 +183,8 @@ export function FormularioCambio({
           </GrupoCampo>
         </div>
 
-        {/* Plan de comunicación: separado en partes porque en un solo
-            párrafo siempre falta una de las tres. Los destinatarios
-            admiten varios; el cuándo y el canal siguen siendo uno. */}
-        <div className="mt-5 border-t border-borde pt-4">
-          <p className="text-xs font-medium">
-            Plan de comunicación <span aria-hidden className="text-primario">*</span>
-            <span className="sr-only"> (obligatorio)</span>
-          </p>
-          <p className="mb-3 mt-0.5 text-[11px] text-atenuado-contraste">
-            A quiénes, cuándo y por qué canal.
-          </p>
-
-          <div className="space-y-2">
-            {destinatarios.map((fila, posicion) => (
-              <div key={fila.clave} className="flex items-end gap-2">
-                {/* SOLO EL PRIMERO LLEVA ETIQUETA VISIBLE; los demás la
-                    llevan igual, para el lector de pantalla, porque una
-                    etiqueta vacía deja al campo sin nombre accesible y
-                    quien no ve la pantalla escucharía tres «editar
-                    texto» seguidos sin saber qué son. */}
-                {posicion === 0 ? (
-                  <GrupoCampo
-                    etiqueta="A quiénes"
-                    htmlFor={`comunicacion_destinatario_${fila.clave}`}
-                    requerido
-                    className="flex-1"
-                  >
-                    <Entrada
-                      id={`comunicacion_destinatario_${fila.clave}`}
-                      name="comunicacion_destinatario"
-                      value={fila.valor}
-                      onChange={(evento) => escribirDestinatario(fila.clave, evento.target.value)}
-                      placeholder="Depósito"
-                      required
-                      minLength={3}
-                    />
-                  </GrupoCampo>
-                ) : (
-                  <Entrada
-                    id={`comunicacion_destinatario_${fila.clave}`}
-                    name="comunicacion_destinatario"
-                    aria-label={`Destinatario ${posicion + 1}`}
-                    value={fila.valor}
-                    onChange={(evento) => escribirDestinatario(fila.clave, evento.target.value)}
-                    placeholder="Ventas"
-                    required
-                    minLength={3}
-                    className="flex-1"
-                  />
-                )}
-
-                {/* La papelera aparece recién con el segundo: con uno
-                    solo, borrarlo dejaría el plan sin destinatario. */}
-                {destinatarios.length > 1 ? (
-                  <Boton
-                    type="button"
-                    variante="fantasma"
-                    tamano="icono"
-                    onClick={() => quitarDestinatario(fila.clave)}
-                    aria-label={`Quitar el destinatario ${posicion + 1}`}
-                  >
-                    <Trash2 />
-                  </Boton>
-                ) : null}
-              </div>
-            ))}
-          </div>
-
-          <Boton
-            type="button"
-            variante="contorno"
-            tamano="pequeno"
-            className="mt-2"
-            onClick={agregarDestinatario}
-          >
-            <Plus /> Agregar destinatario
-          </Boton>
-
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <GrupoCampo etiqueta="Cuándo" htmlFor="comunicacion_cuando" requerido>
-              <Entrada
-                id="comunicacion_cuando"
-                name="comunicacion_cuando"
-                defaultValue={inicial?.comunicacion_cuando}
-                placeholder="Una semana antes de la mudanza"
-                required
-                minLength={3}
-              />
-            </GrupoCampo>
-            <GrupoCampo etiqueta="Por qué canal" htmlFor="comunicacion_canal" requerido>
-              <Entrada
-                id="comunicacion_canal"
-                name="comunicacion_canal"
-                defaultValue={inicial?.comunicacion_canal}
-                placeholder="Publicación en la Intranet y reunión de área"
-                required
-                minLength={3}
-              />
-            </GrupoCampo>
-          </div>
-        </div>
-
         {/* Antes de implementar. Sin esto el cambio no se puede aprobar, y
-            es lo que separa este módulo de una lista de avisos.
-
-            REVISAR LOS RESULTADOS Y EVALUAR LA EFICACIA SON DOS MOMENTOS,
-            y por eso son dos fechas: en la primera se mira si el
-            indicador dio lo esperado, en la segunda si el cambio sirvió.
-            Un cambio puede dar bien el indicador y no haber servido. */}
+            es lo que separa este módulo de una lista de avisos. */}
         <div className="mt-5 border-t border-borde pt-4">
           <p className="text-xs font-medium">
             Cómo se va a saber si funcionó <span aria-hidden className="text-primario">*</span>
@@ -390,38 +245,6 @@ export function FormularioCambio({
                 type="date"
                 defaultValue={inicial?.fecha_revision}
                 required
-              />
-            </GrupoCampo>
-
-            <GrupoCampo
-              etiqueta="Fecha de evaluación de la eficacia"
-              htmlFor="fecha_evaluacion_eficacia"
-              requerido
-              ayuda="Cuándo se decide si el cambio sirvió."
-            >
-              <Entrada
-                id="fecha_evaluacion_eficacia"
-                name="fecha_evaluacion_eficacia"
-                type="date"
-                defaultValue={inicial?.fecha_evaluacion_eficacia}
-                required
-              />
-            </GrupoCampo>
-
-            <GrupoCampo
-              etiqueta="Cómo se evaluará la eficacia"
-              htmlFor="eficacia_metodo"
-              requerido
-              className="sm:col-span-2"
-              ayuda="Con qué se va a decidir si el cambio sirvió, más allá de que el indicador haya dado bien."
-            >
-              <AreaTexto
-                id="eficacia_metodo"
-                name="eficacia_metodo"
-                defaultValue={inicial?.eficacia_metodo}
-                rows={3}
-                required
-                minLength={10}
               />
             </GrupoCampo>
           </div>

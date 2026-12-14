@@ -47,9 +47,6 @@ interface FilaCambio {
   proposito: string | null;
   impacto_integridad_sgc: string | null;
   recursos_necesarios: string | null;
-  comunicacion_destinatarios: string[] | null;
-  comunicacion_cuando: string | null;
-  comunicacion_canal: string | null;
   indicador_exito: string | null;
   criterio_exito: string | null;
   fecha_revision: string;
@@ -78,7 +75,6 @@ export default async function PaginaCambios({
   const campos =
       "id, codigo, titulo, estado, fecha_solicitud, proposito, " +
         "impacto_integridad_sgc, recursos_necesarios, " +
-        "comunicacion_destinatarios, comunicacion_cuando, comunicacion_canal, " +
         "indicador_exito, criterio_exito, fecha_revision, resultado, " +
         "responsable:responsable_id (nombre_completo)";
 
@@ -213,7 +209,6 @@ export default async function PaginaCambios({
                 <TablaEncabezado className="w-[13rem]">
                   Recursos e información
                 </TablaEncabezado>
-                <TablaEncabezado className="w-[15rem]">Plan de comunicación</TablaEncabezado>
                 <TablaEncabezado className="w-[15rem]">
                   Indicador y criterio de éxito
                 </TablaEncabezado>
@@ -225,18 +220,6 @@ export default async function PaginaCambios({
             <TablaCuerpo>
               {cambios.map((cambio) => {
                 const vencido = seguimientoVencido(cambio.estado, cambio.fecha_revision);
-
-                // En la hoja el plan de comunicación es una celda; acá
-                // son tres columnas. Se unen con puntos y se saltan las
-                // vacías, para no mostrar «· · ».
-                const comunicacion =
-                  [
-                    (cambio.comunicacion_destinatarios ?? []).join(", ") || null,
-                    cambio.comunicacion_cuando,
-                    cambio.comunicacion_canal,
-                  ]
-                    .filter((parte) => parte?.trim())
-                    .join(" · ") || null;
 
                 const exito =
                   [cambio.indicador_exito, cambio.criterio_exito]
@@ -268,7 +251,6 @@ export default async function PaginaCambios({
                     <CeldaTexto ancho="16rem">{cambio.proposito}</CeldaTexto>
                     <CeldaTexto ancho="14rem">{cambio.impacto_integridad_sgc}</CeldaTexto>
                     <CeldaTexto ancho="13rem">{cambio.recursos_necesarios}</CeldaTexto>
-                    <CeldaTexto ancho="15rem">{comunicacion}</CeldaTexto>
                     <CeldaTexto ancho="15rem">{exito}</CeldaTexto>
 
                     <TablaCelda
