@@ -41,11 +41,11 @@ export default async function PaginaEditarCambio({
   const { data: consulta } = await supabase
     .from("cambios")
     .select(
-      "id, codigo, titulo, tipo, estado, proceso_id, responsable_id, proposito," +
-        " consecuencias_potenciales, impacto_integridad_sgc, recursos_necesarios," +
-        " responsabilidades, comunicacion_a_quien, comunicacion_cuando, comunicacion_canal," +
-        " afecta_material_controlado, impacto_trazabilidad, indicador_exito, criterio_exito," +
-        " fecha_revision",
+      "id, codigo, titulo, estado, responsable_id, proposito," +
+        " impacto_integridad_sgc, recursos_necesarios," +
+        " comunicacion_destinatarios, comunicacion_cuando, comunicacion_canal," +
+        " indicador_exito, criterio_exito, fecha_revision," +
+        " seguimiento_metodo, eficacia_metodo, fecha_evaluacion_eficacia",
     )
     .eq("id", params.id)
     .maybeSingle();
@@ -55,19 +55,13 @@ export default async function PaginaEditarCambio({
 
   if (cambio.estado === "cerrado") redirect(`/cambios/${params.id}`);
 
-  const [{ data: procesos }, { data: personas }] = await Promise.all([
-    supabase
-      .from("procesos")
-      .select("id, nombre, codigo")
-      .eq("activo", true)
-      .eq("version", "01")
-      .order("nombre"),
-    supabase
-      .from("usuarios")
-      .select("id, nombre_completo")
-      .eq("activo", true)
-      .order("nombre_completo"),
-  ]);
+  // La consulta de procesos salio con el campo «Proceso afectado», el
+  // 14 de diciembre: era lo unico que la usaba.
+  const { data: personas } = await supabase
+    .from("usuarios")
+    .select("id, nombre_completo")
+    .eq("activo", true)
+    .order("nombre_completo");
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -83,7 +77,6 @@ export default async function PaginaEditarCambio({
       />
 
       <FormularioCambio
-        procesos={(procesos as { id: string; nombre: string; codigo: string }[] | null) ?? []}
         personas={(personas as { id: string; nombre_completo: string }[] | null) ?? []}
         inicial={cambio}
       />

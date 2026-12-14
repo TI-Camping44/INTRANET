@@ -13,11 +13,14 @@ export default async function PaginaNuevoCambio() {
   const usuario = await requerirUsuario();
   if (!puedeGestionar(usuario)) redirect("/sin-acceso?motivo=permisos");
 
+  // La consulta de procesos salio con el campo «Proceso afectado», el
+  // 14 de diciembre: era lo unico que la usaba.
   const supabase = crearClienteServidor();
-  const [{ data: procesos }, { data: personas }] = await Promise.all([
-    supabase.from("procesos").select("id, nombre, codigo").eq("activo", true).eq("version", "01").order("nombre"),
-    supabase.from("usuarios").select("id, nombre_completo").eq("activo", true).order("nombre_completo"),
-  ]);
+  const { data: personas } = await supabase
+    .from("usuarios")
+    .select("id, nombre_completo")
+    .eq("activo", true)
+    .order("nombre_completo");
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -26,7 +29,6 @@ export default async function PaginaNuevoCambio() {
         descripcion="Queda en borrador. Para que avance hay que enviarlo a aprobación, y aprobarlo es atribución de Dirección o del Administrador SGC."
       />
       <FormularioCambio
-        procesos={(procesos as { id: string; nombre: string; codigo: string }[] | null) ?? []}
         personas={(personas as { id: string; nombre_completo: string }[] | null) ?? []}
       />
     </div>

@@ -22,12 +22,10 @@ import {
   ETIQUETAS_DECISION_CAMBIO,
   ETIQUETAS_ESTADO_CAMBIO,
   ETIQUETAS_RESULTADO_CAMBIO,
-  ETIQUETAS_TIPO_CAMBIO,
   seguimientoVencido,
   type DecisionCambio,
   type EstadoCambio,
   type ResultadoCambio,
-  type TipoCambio,
 } from "@/lib/cambios";
 
 export const dynamic = "force-dynamic";
@@ -36,21 +34,19 @@ interface Cambio {
   id: string;
   codigo: string;
   titulo: string;
-  tipo: TipoCambio;
   estado: EstadoCambio;
   proposito: string;
-  consecuencias_potenciales: string;
   impacto_integridad_sgc: string;
   recursos_necesarios: string;
-  responsabilidades: string;
-  comunicacion_a_quien: string;
+  comunicacion_destinatarios: string[] | null;
   comunicacion_cuando: string;
   comunicacion_canal: string;
-  afecta_material_controlado: boolean;
-  impacto_trazabilidad: string | null;
   indicador_exito: string;
   criterio_exito: string;
   fecha_revision: string;
+  seguimiento_metodo: string;
+  eficacia_metodo: string;
+  fecha_evaluacion_eficacia: string;
   fecha_aprobacion: string | null;
   motivo_rechazo: string | null;
   fecha_implementacion: string | null;
@@ -69,14 +65,15 @@ interface Cambio {
   seguidor: { nombre_completo: string } | null;
 }
 
-const CAMPOS = "id, codigo, titulo, tipo, estado, proposito, consecuencias_potenciales, "
-  + "impacto_integridad_sgc, recursos_necesarios, responsabilidades, comunicacion_a_quien, "
-  + "comunicacion_cuando, comunicacion_canal, afecta_material_controlado, impacto_trazabilidad, "
-  + "indicador_exito, criterio_exito, fecha_revision, fecha_solicitud, motivo_rechazo, "
+const CAMPOS = "id, codigo, titulo, estado, proposito, "
+  + "impacto_integridad_sgc, recursos_necesarios, comunicacion_destinatarios, "
+  + "comunicacion_cuando, comunicacion_canal, "
+  + "indicador_exito, criterio_exito, fecha_revision, seguimiento_metodo, eficacia_metodo, "
+  + "fecha_evaluacion_eficacia, fecha_solicitud, motivo_rechazo, "
   + "fecha_implementacion, capacitacion_detalle, resultado, seguimiento_observacion, decision, "
   + "fecha_seguimiento, documentacion_actualizada, requiere_actualizar_documentacion, "
   + "no_conformidad:no_conformidad_id (id, codigo), "
-  + "procesos:proceso_id (nombre), responsable:responsable_id (nombre_completo), "
+  + "responsable:responsable_id (nombre_completo), "
   + "solicitante:solicitante_id (nombre_completo), seguidor:seguido_por (nombre_completo)";
 
 export async function generateMetadata({
@@ -96,13 +93,22 @@ export async function generateMetadata({
 }
 
 /** Un bloque de texto de la ficha. Vacío no se dibuja. */
-function Bloque({ titulo, texto }: { titulo: string; texto: string | null }) {
+/** El rotulo de un dato de la ficha, uno solo para todos. */
+const ROTULO = "text-[10px] font-semibold uppercase tracking-wide text-atenuado-contraste";
+
+function Bloque({
+  titulo,
+  texto,
+  className,
+}: {
+  titulo: string;
+  texto: string | null;
+  className?: string;
+}) {
   if (!texto) return null;
   return (
-    <div>
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-atenuado-contraste">
-        {titulo}
-      </p>
+    <div className={className}>
+      <p className={ROTULO}>{titulo}</p>
       <p className="mt-0.5 whitespace-pre-line text-xs leading-relaxed">{texto}</p>
     </div>
   );
@@ -129,7 +135,6 @@ export default async function PaginaCambio({ params }: { params: { id: string } 
 
       <EncabezadoPagina
         titulo={`${cambio.codigo} · ${cambio.titulo}`}
-        descripcion={ETIQUETAS_TIPO_CAMBIO[cambio.tipo]}
         acciones={
           <span className="flex flex-wrap items-center gap-2">
             <Insignia variante="contorno">
@@ -163,23 +168,15 @@ export default async function PaginaCambio({ params }: { params: { id: string } 
               <TarjetaTitulo>Qué se cambia y por qué</TarjetaTitulo>
             </TarjetaCabecera>
             <TarjetaContenido className="space-y-3">
-              <Bloque titulo="Propósito" texto={cambio.proposito} />
               <Bloque
-                titulo="Consecuencias potenciales"
-                texto={cambio.consecuencias_potenciales}
+                titulo="Propósito del cambio y consecuencias potenciales"
+                texto={cambio.proposito}
               />
               <Bloque
                 titulo="Impacto en la integridad del SGC"
                 texto={cambio.impacto_integridad_sgc}
               />
               <Bloque titulo="Recursos e información necesarios" texto={cambio.recursos_necesarios} />
-              <Bloque titulo="Responsabilidades a asignar" texto={cambio.responsabilidades} />
-              {cambio.afecta_material_controlado ? (
-                <Bloque
-                  titulo="Impacto en la trazabilidad de la Ley N° 7411/2024"
-                  texto={cambio.impacto_trazabilidad}
-                />
-              ) : null}
             </TarjetaContenido>
           </Tarjeta>
 
@@ -188,7 +185,21 @@ export default async function PaginaCambio({ params }: { params: { id: string } 
               <TarjetaTitulo>Plan de comunicación</TarjetaTitulo>
             </TarjetaCabecera>
             <TarjetaContenido className="grid gap-3 sm:grid-cols-3">
-              <Bloque titulo="A quién" texto={cambio.comunicacion_a_quien} />
+              {/* Los destinatarios son varios desde el 14 de diciembre.
+                  Se listan de a uno y no unidos por comas: una lista se
+                  cuenta de un vistazo y una frase hay que leerla. */}
+              <div>
+                <p className={ROTULO}>A quiénes</p>
+                {(cambio.comunicacion_destinatarios ?? []).length > 0 ? (
+                  <ul className="mt-0.5 space-y-0.5 text-xs">
+                    {(cambio.comunicacion_destinatarios ?? []).map((quien) => (
+                      <li key={quien}>{quien}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-0.5 text-xs text-atenuado-contraste">—</p>
+                )}
+              </div>
               <Bloque titulo="Cuándo" texto={cambio.comunicacion_cuando} />
               <Bloque titulo="Por qué canal" texto={cambio.comunicacion_canal} />
             </TarjetaContenido>
@@ -198,10 +209,27 @@ export default async function PaginaCambio({ params }: { params: { id: string } 
             <TarjetaCabecera>
               <TarjetaTitulo>Cómo se sabe si funcionó</TarjetaTitulo>
             </TarjetaCabecera>
-            <TarjetaContenido className="grid gap-3 sm:grid-cols-3">
+            <TarjetaContenido className="grid gap-3 sm:grid-cols-2">
               <Bloque titulo="Indicador" texto={cambio.indicador_exito} />
               <Bloque titulo="Criterio de éxito" texto={cambio.criterio_exito} />
-              <Bloque titulo="Fecha de revisión" texto={formatearFecha(cambio.fecha_revision)} />
+              <Bloque
+                titulo="Cómo se hará el seguimiento y se revisarán los resultados"
+                texto={cambio.seguimiento_metodo}
+                className="sm:col-span-2"
+              />
+              <Bloque
+                titulo="Fecha de revisión de los resultados"
+                texto={formatearFecha(cambio.fecha_revision)}
+              />
+              <Bloque
+                titulo="Fecha de evaluación de la eficacia"
+                texto={formatearFecha(cambio.fecha_evaluacion_eficacia)}
+              />
+              <Bloque
+                titulo="Cómo se evaluará la eficacia"
+                texto={cambio.eficacia_metodo}
+                className="sm:col-span-2"
+              />
             </TarjetaContenido>
           </Tarjeta>
 

@@ -11,7 +11,6 @@ import {
   ROLES_QUE_SIGUEN_CAMBIOS,
   type DecisionCambio,
   type EstadoCambio,
-  type TipoCambio,
 } from "@/lib/cambios";
 import type { ResultadoAccion, RolUsuario } from "@/lib/tipos";
 
@@ -23,29 +22,68 @@ import type { ResultadoAccion, RolUsuario } from "@/lib/tipos";
  * el formulario por otro camino tiene que chocar contra lo mismo.
  */
 
-/** Los campos que el procedimiento exige documentar de todo cambio. */
+/**
+ * Los campos que el procedimiento exige documentar de todo cambio.
+ *
+ * QUÉ SALIÓ EL 14 DE DICIEMBRE, por pedido de Calidad: las consecuencias
+ * potenciales —que pasaron a escribirse dentro del propósito—, las
+ * responsabilidades a asignar y el destinatario único de la
+ * comunicación, que ahora son varios y se validan aparte.
+ */
 const CAMPOS_OBLIGATORIOS: { nombre: string; etiqueta: string; minimo: number }[] = [
   { nombre: "titulo", etiqueta: "el título", minimo: 5 },
-  { nombre: "proposito", etiqueta: "el propósito", minimo: 15 },
-  { nombre: "consecuencias_potenciales", etiqueta: "las consecuencias potenciales", minimo: 15 },
+  { nombre: "proposito", etiqueta: "el propósito y las consecuencias potenciales", minimo: 15 },
   { nombre: "impacto_integridad_sgc", etiqueta: "el impacto en la integridad del SGC", minimo: 15 },
   { nombre: "recursos_necesarios", etiqueta: "los recursos e información necesarios", minimo: 10 },
-  { nombre: "responsabilidades", etiqueta: "las responsabilidades a asignar", minimo: 10 },
-  { nombre: "comunicacion_a_quien", etiqueta: "a quién se comunica", minimo: 3 },
   { nombre: "comunicacion_cuando", etiqueta: "cuándo se comunica", minimo: 3 },
   { nombre: "comunicacion_canal", etiqueta: "por qué canal se comunica", minimo: 3 },
   { nombre: "indicador_exito", etiqueta: "el indicador del cambio", minimo: 5 },
   { nombre: "criterio_exito", etiqueta: "el criterio de éxito", minimo: 5 },
+  {
+    nombre: "seguimiento_metodo",
+    etiqueta: "cómo se hará el seguimiento y se revisarán los resultados",
+    minimo: 10,
+  },
+  { nombre: "eficacia_metodo", etiqueta: "cómo se evaluará la eficacia", minimo: 10 },
 ];
+
+/** El largo mínimo de cada destinatario del plan de comunicación. */
+const MINIMO_DESTINATARIO = 3;
 
 interface CamposDelCambio {
   valores: Record<string, string>;
-  afectaMaterialControlado: boolean;
-  impactoTrazabilidad: string;
+  destinatarios: string[];
   fechaRevision: string;
-  tipo: TipoCambio;
-  procesoId: string | null;
+  fechaEvaluacionEficacia: string;
   responsableId: string | null;
+}
+
+/**
+ * Deja la lista de destinatarios como corresponde guardarla.
+ *
+ * SACA LOS VACÍOS Y LOS REPETIDOS, igual que `depurarInformados()` en las
+ * acciones correctivas: el formulario deja agregar filas y es normal que
+ * alguna quede sin completar o que el mismo área se escriba dos veces.
+ * La comparación ignora mayúsculas porque «Depósito» y «depósito» son el
+ * mismo destinatario; no ignora las tildes, que acá distinguen palabras
+ * y no hay un caso real que lo pida.
+ */
+function depurarDestinatarios(crudos: string[]): string[] {
+  const vistos = new Set<string>();
+  const limpios: string[] = [];
+
+  for (const crudo of crudos) {
+    const valor = crudo.trim();
+    if (!valor) continue;
+
+    const clave = valor.toLocaleLowerCase("es");
+    if (vistos.has(clave)) continue;
+
+    vistos.add(clave);
+    limpios.push(valor);
+  }
+
+  return limpios;
 }
 
 function leerCampos(datos: FormData): CamposDelCambio {
@@ -56,11 +94,13 @@ function leerCampos(datos: FormData): CamposDelCambio {
 
   return {
     valores,
-    afectaMaterialControlado: datos.get("afecta_material_controlado") === "on",
-    impactoTrazabilidad: String(datos.get("impacto_trazabilidad") ?? "").trim(),
+    // `getAll` y no `get`: las filas del plan de comunicación comparten
+    // el nombre y llegan en orden.
+    destinatarios: depurarDestinatarios(
+      datos.getAll("comunicacion_destinatario").map((uno) => String(uno)),
+    ),
     fechaRevision: String(datos.get("fecha_revision") ?? ""),
-    tipo: String(datos.get("tipo") ?? "otro") as TipoCambio,
-    procesoId: String(datos.get("proceso_id") ?? "") || null,
+    fechaEvaluacionEficacia: String(datos.get("fecha_evaluacion_eficacia") ?? ""),
     responsableId: String(datos.get("responsable_id") ?? "") || null,
   };
 }
@@ -72,30 +112,48 @@ function validar(campos: CamposDelCambio): string | null {
     }
   }
 
+  if (campos.destinatarios.length === 0) {
+    return "Indique al menos un destinatario del plan de comunicación.";
+  }
+
+  if (campos.destinatarios.some((uno) => uno.length < MINIMO_DESTINATARIO)) {
+    return `Cada destinatario necesita al menos ${MINIMO_DESTINATARIO} caracteres.`;
+  }
+
   // La fecha de revision es lo que convierte esto en un seguimiento y no
   // en un aviso: sin ella nadie vuelve a mirar el cambio.
   if (!campos.fechaRevision) {
     return "Indique la fecha en la que se van a revisar los resultados del cambio.";
   }
 
-  // Decir que toca material controlado y no decir que pasa con la
-  // trazabilidad deja afuera lo unico que la DIGEMABEL va a pedir.
-  if (campos.afectaMaterialControlado && campos.impactoTrazabilidad.length < 15) {
-    return "Describa el impacto en la trazabilidad de la Ley N° 7411/2024: al menos 15 caracteres.";
+  // Revisar los resultados y evaluar la eficacia son dos momentos, y por
+  // eso son dos fechas. No se exige un orden entre ellas: lo normal es
+  // que la eficacia se evalue despues, pero imponerlo rechazaria un caso
+  // legitimo que Calidad no pidio prohibir.
+  if (!campos.fechaEvaluacionEficacia) {
+    return "Indique la fecha en la que se va a evaluar la eficacia del cambio.";
   }
 
   return null;
 }
 
+/**
+ * La fila tal como se guarda.
+ *
+ * NO TOCA LAS COLUMNAS QUE SALIERON DEL FORMULARIO —`tipo`,
+ * `proceso_id`, `consecuencias_potenciales`, `responsabilidades`,
+ * `comunicacion_a_quien`, `afecta_material_controlado` e
+ * `impacto_trazabilidad`—. Hoy están vacías en toda la tabla, pero la
+ * regla del proyecto es que editar un registro no borre lo que el
+ * formulario dejó de preguntar.
+ */
 function aFilaDeBase(campos: CamposDelCambio) {
   return {
     ...campos.valores,
-    tipo: campos.tipo,
-    proceso_id: campos.procesoId,
     responsable_id: campos.responsableId,
+    comunicacion_destinatarios: campos.destinatarios,
     fecha_revision: campos.fechaRevision,
-    afecta_material_controlado: campos.afectaMaterialControlado,
-    impacto_trazabilidad: campos.afectaMaterialControlado ? campos.impactoTrazabilidad : null,
+    fecha_evaluacion_eficacia: campos.fechaEvaluacionEficacia,
   };
 }
 
