@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
@@ -66,9 +67,24 @@ export async function requerirUsuario(): Promise<Usuario> {
 
   if (!usuario) redirect("/ingresar");
   if (!usuario.activo) redirect("/sin-acceso?motivo=inactivo");
-  if (!perfilCompleto(usuario)) redirect("/completar-perfil");
+  if (!perfilCompleto(usuario)) {
+    // Se lleva la ruta pedida para volver a ella después de completar el
+    // perfil. Solo rutas internas: un `continuar` armado a mano no puede
+    // mandar a la persona a otro sitio.
+    const ruta = headers().get("x-ruta-solicitada");
+    redirect(
+      ruta && esRutaInterna(ruta) && ruta !== "/inicio"
+        ? `/completar-perfil?continuar=${encodeURIComponent(ruta)}`
+        : "/completar-perfil",
+    );
+  }
 
   return usuario;
+}
+
+/** Una ruta propia de la Intranet: empieza con «/» y no con «//». */
+export function esRutaInterna(ruta: string): boolean {
+  return ruta.startsWith("/") && !ruta.startsWith("//") && !ruta.startsWith("/\\");
 }
 
 /**

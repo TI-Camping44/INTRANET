@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { LogotipoOficial } from "@/components/comunes/logotipo-oficial";
-import { perfilCompleto, requerirUsuarioSinPerfil } from "@/lib/sesion";
+import { esRutaInterna, perfilCompleto, requerirUsuarioSinPerfil } from "@/lib/sesion";
 import { FormularioPerfil } from "@/app/completar-perfil/formulario-perfil";
 
 export const metadata: Metadata = { title: "Complete su perfil" };
@@ -22,11 +22,17 @@ export const dynamic = "force-dynamic";
  * No pide el puesto. Eso lo asigna el Administrador SGC después, desde
  * «Personas sin Puesto»: una persona no se adjudica su propio puesto.
  */
-export default async function PaginaCompletarPerfil() {
+export default async function PaginaCompletarPerfil({
+  searchParams,
+}: {
+  searchParams: { continuar?: string };
+}) {
   const usuario = await requerirUsuarioSinPerfil();
+  // A dónde iba la persona antes de que le pidieran el perfil.
+  const destino = searchParams.continuar && esRutaInterna(searchParams.continuar) ? searchParams.continuar : "/inicio";
 
   // Quien ya lo completó no tiene nada que hacer acá.
-  if (perfilCompleto(usuario)) redirect("/inicio");
+  if (perfilCompleto(usuario)) redirect(destino);
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-fondo p-4">
@@ -43,6 +49,7 @@ export default async function PaginaCompletarPerfil() {
           </p>
 
           <FormularioPerfil
+            destino={destino}
             correo={usuario.correo}
             nombres={usuario.nombres}
             apellidos={usuario.apellidos}

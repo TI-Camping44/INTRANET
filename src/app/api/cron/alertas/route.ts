@@ -3,6 +3,7 @@ import { revisarSecreto } from "@/lib/trabajos-programados";
 import { crearClienteAdministrador } from "@/lib/supabase/administrador";
 import { botonesDelAviso, notificar } from "@/lib/notificaciones";
 import { publicarEfemeridesDelDia } from "@/lib/anuncios-de-efemerides";
+import { avisarFirmasPendientes } from "@/lib/avisos-firmas";
 import { describirHace, estadoDelAutomatismo } from "@/lib/automatismos-ti";
 import {
   DIAS_AVISO_CIERRE_CONTROL,
@@ -52,6 +53,7 @@ import {
  *      vencieron (MP-SOP-03, actividad 1).
  *  11. Controles periodicos de TI que tocan este mes, estan por cerrar
  *      sin registro o vencieron.
+ *  12. Avisos de registros para firmar que no salieron en su momento.
  *
  * Corre con la clave de servicio porque no hay sesion de usuario. La
  * duplicacion de avisos se evita con la clave de unicidad de cada
@@ -77,6 +79,8 @@ interface Resumen {
   controlesTiPendientes: number;
   automatismosCaidos: number;
   saludosPublicados: number;
+  /** Firmantes avisados por correo; -1 si el paso falló. */
+  avisosDeFirma: number;
 }
 
 export async function GET(peticion: NextRequest) {
@@ -119,6 +123,7 @@ export async function GET(peticion: NextRequest) {
     controlesTiPendientes: 0,
     automatismosCaidos: 0,
     saludosPublicados: 0,
+    avisosDeFirma: 0,
   };
 
   // -------------------------------------------------------------------
@@ -753,6 +758,21 @@ export async function GET(peticion: NextRequest) {
         : `automatismo-error:${automatismo.id}:${hoy}`,
     });
     resumen.automatismosCaidos += 1;
+  }
+
+  // -------------------------------------------------------------------
+  // Avisos de registros para firmar que no salieron
+  // -------------------------------------------------------------------
+  //
+  // «Mandar a firmar» intenta avisar dentro de la petición, con el tope
+  // de seis segundos, y casi nunca alcanza. Lo que quedó sin `avisado_en`
+  // sale acá, sin tope. En su propio `try` por la misma razón que los
+  // saludos: un correo de firmas no se lleva puesto el resto.
+  try {
+    const avisos = await avisarFirmasPendientes(supabase);
+    resumen.avisosDeFirma = avisos.avisadas;
+  } catch {
+    resumen.avisosDeFirma = -1;
   }
 
   // -------------------------------------------------------------------

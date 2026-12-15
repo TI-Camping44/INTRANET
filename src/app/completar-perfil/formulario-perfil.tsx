@@ -24,12 +24,15 @@ export function FormularioPerfil({
   apellidos,
   fechaNacimiento,
   nombreDeGoogle,
+  destino = "/inicio",
 }: {
   correo: string;
   nombres: string | null;
   apellidos: string | null;
   fechaNacimiento: string | null;
   nombreDeGoogle: string;
+  /** A dónde volver al terminar: la ruta que la persona había pedido. */
+  destino?: string;
 }) {
   const router = useRouter();
   const [enviando, definirEnviando] = React.useState(false);
@@ -47,7 +50,7 @@ export function FormularioPerfil({
       toast.success(resultado.mensaje ?? "Perfil completado.");
       // `replace` y no `push`: volver atrás no debe traer de nuevo esta
       // pantalla, que ya no tiene nada que pedir.
-      router.replace("/inicio");
+      router.replace(destino);
       router.refresh();
     } else {
       toast.error(resultado.error);

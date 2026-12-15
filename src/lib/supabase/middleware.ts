@@ -40,6 +40,9 @@ function esRutaPublica(ruta: string) {
  * dominio se repite aqui, en el servidor, ademas de en la base de datos:
  * la interfaz por si sola no es un control de acceso.
  */
+/** Encabezado interno con la ruta que pidió la persona. */
+export const ENCABEZADO_RUTA = "x-ruta-solicitada";
+
 export async function actualizarSesion(peticion: NextRequest) {
   // El retorno del ingreso con Google se valida en su propia ruta, y el
   // middleware no debe tocar las cookies de esa peticion: entre ellas
@@ -49,6 +52,12 @@ export async function actualizarSesion(peticion: NextRequest) {
   if (peticion.nextUrl.pathname.startsWith("/auth/")) {
     return NextResponse.next({ request: peticion });
   }
+
+  // La ruta pedida viaja como encabezado para que el servidor sepa a
+  // dónde volver después de completar el perfil: el layout no la conoce,
+  // y sin esto quien llega desde el enlace de un correo —«Mis firmas»—
+  // terminaba en Inicio sin saber a dónde tenía que ir.
+  peticion.headers.set(ENCABEZADO_RUTA, peticion.nextUrl.pathname + peticion.nextUrl.search);
 
   let respuesta = NextResponse.next({ request: peticion });
 

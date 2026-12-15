@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { quitarAdjunto, subirAdjuntos } from "@/lib/adjuntos-servidor";
-import { enviarCorreo, urlAbsoluta } from "@/lib/correo";
+import { avisarFirmasPendientes, describirAvisos } from "@/lib/avisos-firmas";
 import {
   ETIQUETAS_TIPO_REGISTRO,
   LARGO_MAXIMO_OBSERVACIONES,
@@ -244,72 +244,14 @@ export async function anularRegistro(registroId: string): Promise<ResultadoAccio
   return { exito: true, mensaje: "Registro anulado." };
 }
 
-/**
- * Avisa por correo a cada firmante que tenga firmas pendientes sin aviso.
- *
- * UN CORREO POR PERSONA, no uno por registro: a un jefe le tocan varios y
- * diez correos iguales seguidos se leen como spam. El correo lleva a «Mis
- * firmas», donde está todo lo suyo.
- *
- * El envío tiene el mismo tope de espera que el resto del sistema: lo que
- * no salió a tiempo queda sin `avisado_en` y se reintenta con «Reenviar
- * avisos». A quien manda a firmar no se le avisa: está mirando la pantalla.
- */
+/** Avisa a los firmantes pendientes, con el tope de espera de la interfaz. */
 async function enviarAvisosPendientes(correoDeQuienEnvia: string): Promise<string> {
   const supabase = await crearClienteServidor();
-  const { data } = await supabase
-    .from("registro_firmantes")
-    .select("id, correo, nombre, registro:registros_firma!inner(estado)")
-    .is("firmado_en", null)
-    .is("avisado_en", null)
-    .eq("registro.estado", "en_firma");
-
-  const pendientes = (data ?? []) as unknown as { id: string; correo: string; nombre: string }[];
-  const porCorreo = new Map<string, { nombre: string; ids: string[] }>();
-  for (const fila of pendientes) {
-    if (fila.correo === correoDeQuienEnvia.toLowerCase()) continue;
-    const grupo = porCorreo.get(fila.correo) ?? { nombre: fila.nombre, ids: [] };
-    grupo.ids.push(fila.id);
-    porCorreo.set(fila.correo, grupo);
-  }
-  if (porCorreo.size === 0) return "No había avisos por mandar.";
-
-  const enlace = urlAbsoluta("/mis-firmas");
-  const enviados: string[] = [];
-  const envios = Array.from(porCorreo.entries()).map(async ([correo, grupo]) => {
-    const cantidad = grupo.ids.length;
-    const ok = await enviarCorreo({
-      para: correo,
-      asunto: cantidad === 1 ? "Tiene un registro para firmar en la Intranet" : `Tiene ${cantidad} registros para firmar en la Intranet`,
-      titulo: "Registros para firmar",
-      cuerpo:
-        `Hola, ${grupo.nombre.split(" ")[0]}:\n\n` +
-        `El Área de TI le pide su firma en ${cantidad === 1 ? "un registro" : `${cantidad} registros`} ` +
-        `(controles y relevamientos de la auditoría interna). Se firma en la Intranet, desde el celular o la ` +
-        `computadora: ingrese con su cuenta de Google de la empresa, revise cada registro y toque «Firmar». ` +
-        `No hace falta imprimir nada.`,
-      enlace,
-      textoEnlace: "Ver mis firmas pendientes",
-      deParteDe: { nombre: "Facundo Colman", correo: "facundocolman@camping44.com.py" },
-    });
-    if (ok) enviados.push(...grupo.ids);
+  const resultado = await avisarFirmasPendientes(supabase, {
+    excluirCorreo: correoDeQuienEnvia,
+    esperaMaximaMs: ESPERA_MAXIMA_CORREO,
   });
-
-  await Promise.race([
-    Promise.allSettled(envios),
-    new Promise((resolver) => setTimeout(resolver, ESPERA_MAXIMA_CORREO)),
-  ]);
-
-  if (enviados.length > 0) {
-    await supabase.from("registro_firmantes").update({ avisado_en: new Date().toISOString() }).in("id", enviados);
-  }
-  const personas = porCorreo.size;
-  const avisadas = Array.from(porCorreo.values()).filter((grupo) =>
-    grupo.ids.some((id: string) => enviados.includes(id)),
-  ).length;
-  return avisadas === personas
-    ? `Se avisó por correo a ${personas} persona(s).`
-    : `Se avisó por correo a ${avisadas} de ${personas} persona(s); a las demás se les reintenta con «Reenviar avisos».`;
+  return describirAvisos(resultado);
 }
 
 export async function reenviarAvisos(): Promise<ResultadoAccion> {
