@@ -11,7 +11,12 @@ import {
   PREFIJO_ARCHIVO_EVIDENCIA,
   codigoRegistro,
   descripcionDeEvidencia,
+  MAXIMO_ITEMS_REGISTRO,
+  RESPUESTAS_PREDEFINIDAS,
+  armarEncabezadoDesdeTexto,
+  armarItemsDesdeTexto,
   esConclusion,
+  esTipoRegistro,
 } from "@/lib/firmas";
 import { generarPdfDeRegistros } from "@/lib/firmas-pdf";
 import { CAMPOS_REGISTRO_FIRMA, aRegistroFirma, leerRegistrosConFirmantes } from "@/lib/firmas-servidor";
@@ -389,4 +394,110 @@ export async function adjuntarEvidencia(accionId: string): Promise<ResultadoAcci
     exito: true,
     mensaje: `Se adjuntó a la ${codigoNc} el PDF con ${firmados.length} de ${todos.length} registro(s) firmados.`,
   };
+}
+
+/**
+ * Crea un registro nuevo en borrador, con quien lo crea como primer
+ * firmante. Los demás firmantes se agregan en la ficha, que es donde se
+ * completa el control: así el alta pide lo mínimo y no duplica el editor.
+ */
+export async function crearRegistro(datos: FormData): Promise<ResultadoAccion> {
+  const usuario = await requerirUsuario();
+  const sinPermiso = await exigirEdicion();
+  if (sinPermiso) return { exito: false, error: sinPermiso };
+
+  const tipo = String(datos.get("tipo") ?? "");
+  const titulo = String(datos.get("titulo") ?? "").trim();
+  const descripcion = String(datos.get("descripcion") ?? "").trim().slice(0, 2000) || null;
+  const respuestas = RESPUESTAS_PREDEFINIDAS.find((r) => r.clave === String(datos.get("respuestas") ?? ""));
+  const items = armarItemsDesdeTexto(String(datos.get("items") ?? ""), respuestas?.opciones ?? []);
+  const encabezado = armarEncabezadoDesdeTexto(String(datos.get("encabezado") ?? ""));
+  const acciones = datos.getAll("nc_accion_ids").map(String).filter((id) => /^[0-9a-f-]{36}$/.test(id));
+
+  if (!esTipoRegistro(tipo)) return { exito: false, error: "Elija el tipo de registro." };
+  if (titulo.length < 5 || titulo.length > 200) {
+    return { exito: false, error: "El título tiene que tener entre 5 y 200 caracteres." };
+  }
+  if (!respuestas) return { exito: false, error: "Elija qué respuestas lleva cada ítem." };
+  if (items.length === 0) return { exito: false, error: "Escriba al menos un ítem a controlar, uno por renglón." };
+  if (items.length > MAXIMO_ITEMS_REGISTRO) {
+    return { exito: false, error: `Un registro admite hasta ${MAXIMO_ITEMS_REGISTRO} ítems. Divídalo en dos.` };
+  }
+
+  const supabase = await crearClienteServidor();
+  const { data: registro, error } = await supabase
+    .from("registros_firma")
+    .insert({
+      empresa_id: usuario.empresa_id,
+      tipo,
+      titulo,
+      descripcion,
+      encabezado,
+      items,
+      nc_accion_ids: acciones,
+      creado_por: usuario.id,
+    })
+    .select("id")
+    .single();
+  if (error || !registro) return { exito: false, error: "No se pudo crear el registro. Intente de nuevo." };
+
+  await supabase.from("registro_firmantes").insert({
+    empresa_id: usuario.empresa_id,
+    registro_id: registro.id,
+    orden: 1,
+    rol_firma: "Responsable de TI",
+    nombre: usuario.nombre_completo,
+    correo: usuario.correo.toLowerCase(),
+  });
+
+  revalidatePath(RUTA);
+  return { exito: true, mensaje: "Registro creado. Complete el control y agregue quién firma.", id: registro.id };
+}
+
+/**
+ * Crea una copia en borrador: mismo contenido y mismos firmantes, sin
+ * respuestas ni firmas. Es lo que se usa para un control que se repite
+ * cada mes —licencias, legajos, la muestra de equipos—.
+ */
+export async function duplicarRegistro(registroId: string): Promise<ResultadoAccion> {
+  const usuario = await requerirUsuario();
+  const sinPermiso = await exigirEdicion();
+  if (sinPermiso) return { exito: false, error: sinPermiso };
+
+  const supabase = await crearClienteServidor();
+  const [original] = await leerRegistrosConFirmantes(supabase, { ids: [registroId] });
+  if (!original) return { exito: false, error: "El registro no existe o no tiene acceso." };
+
+  const titulo = `${original.titulo} (copia)`.slice(0, 200);
+  const { data: copia, error } = await supabase
+    .from("registros_firma")
+    .insert({
+      empresa_id: usuario.empresa_id,
+      tipo: original.tipo,
+      titulo,
+      descripcion: original.descripcion,
+      encabezado: original.encabezado,
+      items: original.items.map((item) => ({ ...item, valor: null, observacion: null })),
+      nc_accion_ids: original.nc_accion_ids,
+      creado_por: usuario.id,
+    })
+    .select("id")
+    .single();
+  if (error || !copia) return { exito: false, error: "No se pudo duplicar el registro." };
+
+  if (original.firmantes.length > 0) {
+    await supabase.from("registro_firmantes").insert(
+      original.firmantes.map((firmante) => ({
+        empresa_id: usuario.empresa_id,
+        registro_id: copia.id,
+        orden: firmante.orden,
+        rol_firma: firmante.rol_firma,
+        nombre: firmante.nombre,
+        correo: firmante.correo,
+      })),
+    );
+  }
+
+  revalidatePath(RUTA);
+  return { exito: true, mensaje: "Copia creada en borrador. Corrija el título y complete el control.", id: copia.id };
 }

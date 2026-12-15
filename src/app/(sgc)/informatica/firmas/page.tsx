@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, FileSignature } from "lucide-react";
+import { ChevronRight, FileSignature, Plus } from "lucide-react";
 
 import { EncabezadoPagina } from "@/components/comunes/encabezado-pagina";
+import { Boton } from "@/components/ui/boton";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { Insignia } from "@/components/ui/insignia";
 import { Tarjeta, TarjetaContenido, TarjetaDescripcion, TarjetaTitulo } from "@/components/ui/tarjeta";
@@ -64,7 +65,18 @@ export default async function PaginaFirmas() {
       <EncabezadoPagina
         titulo="Registros para firmar"
         descripcion="Controles, relevamientos y actas de TI que se completan y se firman en la Intranet, sin imprimir. Lo firmado se adjunta como evidencia a la acción de la no conformidad."
-        acciones={puedeEditar ? <BotonReenviarAvisos /> : undefined}
+        acciones={
+          puedeEditar ? (
+            <div className="flex flex-wrap gap-2">
+              <BotonReenviarAvisos />
+              <Boton comoHijo tamano="pequeno">
+                <Link href="/informatica/firmas/nuevo">
+                  <Plus aria-hidden /> Nuevo registro
+                </Link>
+              </Boton>
+            </div>
+          ) : undefined
+        }
       />
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

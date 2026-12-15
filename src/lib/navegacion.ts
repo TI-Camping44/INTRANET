@@ -338,6 +338,10 @@ export const NAVEGACION: GrupoNavegacion[] = [
         ruta: "/informatica/firmas",
         icono: "FileSignature",
         fase: "operativo",
+        subentradas: [
+          { titulo: "Todos", ruta: "/informatica/firmas" },
+          { titulo: "+ Nuevo registro", ruta: "/informatica/firmas/nuevo", soloGestion: true },
+        ],
       },
       {
         titulo: "Controles periódicos",

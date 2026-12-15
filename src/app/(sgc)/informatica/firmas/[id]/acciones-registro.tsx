@@ -3,12 +3,12 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Ban, Undo2 } from "lucide-react";
+import { Ban, Copy, Undo2 } from "lucide-react";
 
 import { Boton } from "@/components/ui/boton";
-import { anularRegistro, retirarDeFirma } from "@/app/(sgc)/informatica/firmas/acciones";
+import { anularRegistro, duplicarRegistro, retirarDeFirma } from "@/app/(sgc)/informatica/firmas/acciones";
 
-/** Retirar de la firma (si nadie firmó) y anular. */
+/** Duplicar, retirar de la firma (si nadie firmó) y anular. */
 export function AccionesDelRegistro({
   registroId,
   puedeRetirar,
@@ -19,7 +19,19 @@ export function AccionesDelRegistro({
   puedeAnular: boolean;
 }) {
   const router = useRouter();
-  const [procesando, definirProcesando] = React.useState<"retirar" | "anular" | null>(null);
+  const [procesando, definirProcesando] = React.useState<"duplicar" | "retirar" | "anular" | null>(null);
+
+  async function duplicar() {
+    definirProcesando("duplicar");
+    const respuesta = await duplicarRegistro(registroId);
+    definirProcesando(null);
+    if (respuesta.exito && respuesta.id) {
+      toast.success(respuesta.mensaje ?? "Copia creada.");
+      router.push(`/informatica/firmas/${respuesta.id}`);
+    } else if (!respuesta.exito) {
+      toast.error(respuesta.error);
+    }
+  }
 
   async function retirar() {
     if (!confirm("¿Retirar el registro de la firma? Vuelve a borrador para corregirlo.")) return;
@@ -49,6 +61,9 @@ export function AccionesDelRegistro({
 
   return (
     <>
+      <Boton type="button" tamano="pequeno" variante="contorno" cargando={procesando === "duplicar"} onClick={duplicar}>
+        <Copy aria-hidden /> Duplicar
+      </Boton>
       {puedeRetirar ? (
         <Boton type="button" tamano="pequeno" variante="contorno" cargando={procesando === "retirar"} onClick={retirar}>
           <Undo2 aria-hidden /> Retirar de la firma

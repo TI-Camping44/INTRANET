@@ -198,3 +198,57 @@ export function descripcionDeEvidencia(cantidad: number, firmados: number): stri
 
 /** El prefijo del archivo de evidencia: sirve para reemplazar el anterior al regenerarlo. */
 export const PREFIJO_ARCHIVO_EVIDENCIA = "Firmas electronicas - ";
+
+/** Las respuestas que se ofrecen al crear un registro. «Sin opciones» deja el ítem solo con observación. */
+export const RESPUESTAS_PREDEFINIDAS: { clave: string; etiqueta: string; opciones: string[] }[] = [
+  { clave: "conforme", etiqueta: "Conforme / No conforme", opciones: ["Conforme", "No conforme"] },
+  { clave: "si_no", etiqueta: "Sí / No", opciones: ["Sí", "No"] },
+  { clave: "coincide", etiqueta: "Coincide / Difiere", opciones: ["Coincide", "Difiere"] },
+  { clave: "relevamiento", etiqueta: "Está y etiquetado / Está, sin etiqueta / No está", opciones: ["Está y etiquetado", "Está, sin etiqueta", "No está"] },
+  { clave: "sin_opciones", etiqueta: "Sin opciones (solo constancia y observación)", opciones: [] },
+];
+
+export const MAXIMO_ITEMS_REGISTRO = 300;
+export const LARGO_MAXIMO_TEXTO_ITEM = 500;
+
+/**
+ * Arma los ítems a partir de un texto con uno por renglón. Un renglón que
+ * empieza con «#» abre una sección: los ítems que siguen quedan agrupados
+ * bajo ese título, en la pantalla y en el PDF.
+ */
+export function armarItemsDesdeTexto(texto: string, opciones: string[]): ItemRegistro[] {
+  const items: ItemRegistro[] = [];
+  let seccion: string | null = null;
+  for (const crudo of texto.split("\n")) {
+    const renglon = crudo.trim();
+    if (!renglon) continue;
+    if (renglon.startsWith("#")) {
+      seccion = renglon.replace(/^#+\s*/, "").slice(0, 120) || null;
+      continue;
+    }
+    items.push({
+      id: `i${String(items.length + 1).padStart(3, "0")}`,
+      seccion,
+      texto: renglon.slice(0, LARGO_MAXIMO_TEXTO_ITEM),
+      opciones: [...opciones],
+      valor: null,
+      observacion: null,
+    });
+  }
+  return items;
+}
+
+/** Arma los datos de cabecera a partir de renglones «Etiqueta: valor». */
+export function armarEncabezadoDesdeTexto(texto: string): DatoEncabezado[] {
+  return texto
+    .split("\n")
+    .map((renglon) => renglon.trim())
+    .filter(Boolean)
+    .slice(0, 12)
+    .map((renglon) => {
+      const corte = renglon.indexOf(":");
+      return corte > 0
+        ? { etiqueta: renglon.slice(0, corte).trim().slice(0, 60), valor: renglon.slice(corte + 1).trim().slice(0, 200) }
+        : { etiqueta: renglon.slice(0, 60), valor: "" };
+    });
+}
