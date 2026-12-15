@@ -295,6 +295,7 @@ export const MODULO_POR_RUTA: Record<string, ClaveModulo> = {
   "/proveedores": "proveedores",
   "/informatica/avances": "informatica",
   "/informatica/controles": "informatica",
+  "/informatica/firmas": "informatica",
   "/informatica/accesos": "informatica",
   "/informatica/tickets": "informatica",
   "/informatica/altas-bajas": "informatica",

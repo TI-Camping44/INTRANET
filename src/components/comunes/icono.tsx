@@ -7,6 +7,7 @@ import {
   ClipboardCheck,
   ClipboardList,
   Contact,
+  FileSignature,
   FileText,
   History,
   KeyRound,
@@ -16,6 +17,7 @@ import {
   LayoutGrid,
   ListChecks,
   MessageSquareWarning,
+  PenLine,
   Search,
   ShieldAlert,
   ShieldCheck,
@@ -66,6 +68,8 @@ const ICONOS: Record<string, LucideIcon> = {
   Activity,
   BadgeCheck,
   Wallet,
+  FileSignature,
+  PenLine,
 };
 
 export function Icono({ nombre, className }: { nombre: string; className?: string }) {

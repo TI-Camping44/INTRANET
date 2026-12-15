@@ -64,6 +64,9 @@ export const NAVEGACION: GrupoNavegacion[] = [
     entradas: [
       { titulo: "Inicio", ruta: "/inicio", icono: "Home", fase: "operativo" },
       { titulo: "Directorio", ruta: "/directorio", icono: "Contact", fase: "operativo" },
+      // Lo que a la persona le piden firmar. Sin módulo en la matriz a
+      // propósito: lo abre cualquiera, y RLS le muestra solo lo suyo.
+      { titulo: "Mis firmas", ruta: "/mis-firmas", icono: "PenLine", fase: "operativo" },
       {
         titulo: "Aplicaciones",
         ruta: "/aplicaciones",
@@ -324,6 +327,16 @@ export const NAVEGACION: GrupoNavegacion[] = [
         titulo: "Seguimiento de tickets",
         ruta: "/informatica/tickets",
         icono: "ListChecks",
+        fase: "operativo",
+      },
+      {
+        // Los controles e informes que antes se imprimían para firmar
+        // —relevamientos, actas, validaciones de la matriz—. Pedido de
+        // Calidad del 15 de diciembre: sin papel. Lo firmado se adjunta
+        // como evidencia a la acción de la no conformidad.
+        titulo: "Registros para firmar",
+        ruta: "/informatica/firmas",
+        icono: "FileSignature",
         fase: "operativo",
       },
       {
