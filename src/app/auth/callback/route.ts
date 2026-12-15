@@ -56,11 +56,15 @@ export async function GET(peticion: NextRequest) {
     return NextResponse.redirect(`${origin}/sin-acceso?motivo=dominio`);
   }
 
-  // Deja registrado el ingreso; si falla no impide el acceso.
-  await supabase
-    .from("usuarios")
-    .update({ ultimo_ingreso: new Date().toISOString() })
-    .eq("id", data.user.id);
-
+  // EL INGRESO NO SE REGISTRA DESDE ACA. Lo escribe `registrar_ingreso()`,
+  // el disparador sobre `auth.sessions`, que deja la fila en `ingresos` y
+  // actualiza `usuarios.ultimo_ingreso`.
+  //
+  // Hasta el 15 de diciembre esta ruta actualizaba `ultimo_ingreso` con un
+  // `await` cuyo resultado se descartaba. Era la UNICA escritura de esa
+  // columna y, cuando no llegaba, nadie se enteraba: PostgREST devuelve
+  // cero filas sin error. Cuatro personas que habian ingresado figuraban
+  // como que nunca lo hicieron. Lo que tiene valor de auditoria lo escribe
+  // un disparador, no la aplicacion.
   return respuesta;
 }
