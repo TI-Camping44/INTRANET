@@ -207,7 +207,7 @@ export function EditorRegistro({
                       maxLength={LARGO_MAXIMO_OBSERVACION_ITEM}
                       value={respuesta?.observacion ?? ""}
                       onChange={(evento) => anotar(item.id, evento.target.value)}
-                      placeholder="N.º de serie relevado, lo que se corrigió, ticket…"
+                      placeholder="Observación: lo que se verificó, lo que se corrigió, el ticket…"
                       aria-label={`Observación: ${item.texto}`}
                     />
                   ) : null}
