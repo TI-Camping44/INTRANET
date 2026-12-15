@@ -60,7 +60,7 @@ export function ItemsDeSoloLectura({ registro }: { registro: RegistroFirma }) {
             {grupo.items.map((item) => (
               <li key={item.id} className="flex flex-col gap-1 p-2.5 text-xs sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 flex-1">
-                  <p className="leading-relaxed">{item.texto}</p>
+                  <p className="break-words leading-relaxed">{item.texto}</p>
                   {item.observacion ? (
                     <p className="mt-0.5 text-[11px] text-atenuado-contraste">Obs.: {item.observacion}</p>
                   ) : null}

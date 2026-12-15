@@ -148,7 +148,13 @@ export function EditorRegistro({
           <div className="flex flex-wrap items-center justify-between gap-2">
             {grupo.seccion ? <h2 className="text-xs font-semibold">{grupo.seccion}</h2> : <span />}
             {grupo.items.some((item) => item.opciones.length > 0) ? (
-              <Boton type="button" tamano="pequeno" variante="contorno" onClick={() => completarSeccion(grupo.items)}>
+              <Boton
+                type="button"
+                tamano="pequeno"
+                variante="contorno"
+                className="h-auto min-h-8 whitespace-normal py-1.5 text-left"
+                onClick={() => completarSeccion(grupo.items)}
+              >
                 Marcar lo que falta como «{grupo.items.find((item) => item.opciones.length > 0)?.opciones[0]}»
               </Boton>
             ) : null}
@@ -159,7 +165,7 @@ export function EditorRegistro({
               const abierta = abiertas.has(item.id);
               return (
                 <li key={item.id} className="rounded-md border border-borde p-2.5">
-                  <p className="text-xs leading-relaxed">{item.texto}</p>
+                  <p className="break-words text-xs leading-relaxed">{item.texto}</p>
                   {item.opciones.length > 0 ? (
                     <div className="mt-2 flex flex-wrap gap-1.5" role="radiogroup" aria-label={item.texto}>
                       {item.opciones.map((opcion) => {
@@ -247,12 +253,16 @@ export function EditorRegistro({
 
       {error ? <ErrorDeFormulario error={error} /> : null}
 
-      <div className="sticky bottom-0 -mx-1 flex flex-wrap justify-end gap-2 border-t border-borde bg-fondo/95 px-1 py-2 backdrop-blur">
+      {/* Una sola fila también en el celular: dos filas de botones fijas abajo
+          tapaban la mitad de los ítems que se están completando. */}
+      <div className="sticky bottom-0 -mx-1 grid grid-cols-[auto_1fr] gap-2 border-t border-borde bg-fondo/95 px-1 py-2 backdrop-blur sm:flex sm:justify-end">
         <Boton type="button" variante="contorno" cargando={procesando === "guardar"} onClick={alGuardar}>
           <Save aria-hidden /> Guardar
         </Boton>
         <Boton type="button" cargando={procesando === "enviar"} onClick={alEnviar}>
-          <Send aria-hidden /> Guardar y mandar a firmar
+          <Send aria-hidden />
+          <span className="sm:hidden">Mandar a firmar</span>
+          <span className="hidden sm:inline">Guardar y mandar a firmar</span>
         </Boton>
       </div>
     </div>

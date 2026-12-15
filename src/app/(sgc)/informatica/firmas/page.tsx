@@ -142,18 +142,24 @@ export default async function PaginaFirmas() {
                     <li key={`${clave}-${registro.id}`}>
                       <Link
                         href={`/informatica/firmas/${registro.id}`}
-                        className="flex items-center gap-3 px-3 py-2.5 text-xs hover:bg-acento"
+                        className="flex items-center gap-2.5 px-3 py-2.5 text-xs hover:bg-acento sm:gap-3"
                       >
                         <FileSignature className="size-4 shrink-0 text-atenuado-contraste" aria-hidden />
+                        {/* En el celular el título salta de línea en vez de cortarse: lo que
+                            distingue un registro de otro —el sector, la persona— está al final. */}
                         <div className="min-w-0 flex-1">
-                          <p className="truncate font-medium">{registro.titulo}</p>
-                          <p className="text-[11px] text-atenuado-contraste">
-                            <span className="tabular">{codigoRegistro(registro.numero)}</span> ·{" "}
-                            {ETIQUETAS_TIPO_REGISTRO[registro.tipo]} · ítems {avance.respondidos}/{avance.total} · firmas{" "}
-                            {firmasHechas}/{registro.firmantes.length}
+                          <p className="break-words font-medium sm:truncate">{registro.titulo}</p>
+                          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-atenuado-contraste">
+                            <span className="tabular">{codigoRegistro(registro.numero)}</span>
+                            <span className="hidden sm:inline">· {ETIQUETAS_TIPO_REGISTRO[registro.tipo]}</span>
+                            <span>· ítems {avance.respondidos}/{avance.total}</span>
+                            <span>· firmas {firmasHechas}/{registro.firmantes.length}</span>
+                            <Insignia variante={VARIANTE_ESTADO_REGISTRO[registro.estado]} className="sm:hidden">
+                              {ETIQUETAS_ESTADO_REGISTRO[registro.estado]}
+                            </Insignia>
                           </p>
                         </div>
-                        <Insignia variante={VARIANTE_ESTADO_REGISTRO[registro.estado]}>
+                        <Insignia variante={VARIANTE_ESTADO_REGISTRO[registro.estado]} className="hidden sm:inline-flex">
                           {ETIQUETAS_ESTADO_REGISTRO[registro.estado]}
                         </Insignia>
                         <ChevronRight className="size-4 shrink-0 text-atenuado-contraste" aria-hidden />
