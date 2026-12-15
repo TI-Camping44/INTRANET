@@ -72,7 +72,10 @@ export function botonesDelAviso(datos: {
     return {
       enlace: `/no-conformidades/${datos.entidadId}`,
       texto: "Ver la no conformidad",
-      enlaceSecundario: `/acciones/nueva?nc=${datos.entidadId}`,
+      // La carga de la acción correctiva se mudó bajo la desviación el
+      // 15 de diciembre. Los correos ya enviados traen el enlace viejo y
+      // siguen funcionando: `/acciones/nueva?nc=` redirige acá.
+      enlaceSecundario: `/no-conformidades/${datos.entidadId}/accion/nueva`,
       textoSecundario: "Cargar la acción correctiva",
     };
   }

@@ -354,7 +354,7 @@ export default async function PaginaNoConformidades({
                         <span className="text-semaforo-alto">Sin plan</span>
                       ) : (
                         <Link
-                          href={`/acciones/nueva?nc=${nc.id}`}
+                          href={`/no-conformidades/${nc.id}/accion/nueva`}
                           className="text-semaforo-alto hover:underline"
                         >
                           Cargar acción

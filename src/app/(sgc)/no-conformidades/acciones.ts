@@ -512,7 +512,7 @@ export async function crearAccion(
   revalidatePath(`/no-conformidades/${noConformidadId}`);
   // Tambien el listado transversal: si no, la accion recien cargada
   // sigue apareciendo como «sin plan de accion» hasta la proxima visita.
-  revalidatePath("/acciones");
+  revalidatePath("/no-conformidades/acciones");
   return { exito: true, mensaje: "Acción agregada al plan." };
 }
 
@@ -726,7 +726,7 @@ export async function responderNoConformidad(
   // pueden convivir: si responder cerrara, «En proceso» no existiria.
   revalidatePath(`/no-conformidades/${noConformidadId}`);
   revalidatePath("/no-conformidades");
-  revalidatePath("/acciones");
+  revalidatePath("/no-conformidades/acciones");
 
   // Un aviso por persona y no por accion: si a alguien le tocaron dos, le
   // llega un correo con las dos y no dos correos.
@@ -1031,7 +1031,7 @@ export async function eliminarNoConformidad(id: string): Promise<ResultadoAccion
   if (error) return { exito: false, error: `No se pudo eliminar: ${error.message}` };
 
   revalidatePath("/no-conformidades");
-  revalidatePath("/acciones");
+  revalidatePath("/no-conformidades/acciones");
 
   return {
     exito: true,

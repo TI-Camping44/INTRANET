@@ -88,7 +88,7 @@ export async function ejecutarAccion(
   if (error) return { exito: false, error: `No se pudo cerrar la acción: ${error.message}` };
 
   revalidatePath(`/acciones/${accion.no_conformidad_id}`);
-  revalidatePath("/acciones");
+  revalidatePath("/no-conformidades/acciones");
 
   return {
     exito: true,
@@ -130,7 +130,7 @@ export async function reabrirAccion(accionId: string): Promise<ResultadoAccion> 
     .neq("eficacia", "pendiente");
 
   revalidatePath(`/acciones/${accion.no_conformidad_id}`);
-  revalidatePath("/acciones");
+  revalidatePath("/no-conformidades/acciones");
   return { exito: true, mensaje: "Acción reabierta." };
 }
 
@@ -207,7 +207,7 @@ export async function verificarEficacia(
 
   revalidatePath(`/acciones/${noConformidadId}`);
   revalidatePath(`/no-conformidades/${noConformidadId}`);
-  revalidatePath("/acciones");
+  revalidatePath("/no-conformidades/acciones");
 
   return {
     exito: true,
@@ -435,7 +435,7 @@ export async function actualizarRespuesta(
 
   revalidatePath(`/acciones/${noConformidadId}`);
   revalidatePath(`/no-conformidades/${noConformidadId}`);
-  revalidatePath("/acciones");
+  revalidatePath("/no-conformidades/acciones");
 
   return { exito: true, id: noConformidadId, mensaje: "Acción correctiva actualizada." };
 }
@@ -477,7 +477,7 @@ export async function eliminarRespuesta(noConformidadId: string): Promise<Result
     .eq("id", noConformidadId);
 
   revalidatePath(`/no-conformidades/${noConformidadId}`);
-  revalidatePath("/acciones");
+  revalidatePath("/no-conformidades/acciones");
 
   return {
     exito: true,

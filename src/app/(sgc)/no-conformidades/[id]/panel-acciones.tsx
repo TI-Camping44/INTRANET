@@ -14,7 +14,7 @@ import {
   reabrirAccion,
   reabrirEficacia,
   verificarEficacia,
-} from "@/app/(sgc)/acciones/acciones";
+} from "@/app/(sgc)/no-conformidades/acciones-correctivas";
 import { ACEPTA_EVIDENCIA, describirTamano, TAMANO_MAXIMO_ADJUNTO } from "@/lib/adjuntos";
 import {
   CLASES_PASO_ACCION,

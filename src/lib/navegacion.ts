@@ -191,28 +191,21 @@ export const NAVEGACION: GrupoNavegacion[] = [
         ruta: "/no-conformidades",
         icono: "TriangleAlert",
         fase: "operativo",
+        // ACCIONES CORRECTIVAS DEJO DE SER UNA ENTRADA PROPIA el 15 de
+        // diciembre, a pedido de Calidad: la accion correctiva se carga y
+        // se lee dentro de cada no conformidad. Lo unico que no cabia
+        // adentro de una ficha es la pregunta «que esta pendiente y quien
+        // lo debe», que no se contesta abriendo veintisiete: eso queda
+        // como «Acciones pendientes», segunda vista de este mismo modulo.
+        //
+        // El alta no figura: una accion correctiva nace de una
+        // desviacion, no suelta, asi que se carga desde su ficha.
         subentradas: [
           { titulo: "Todos", ruta: "/no-conformidades" },
+          { titulo: "Acciones pendientes", ruta: "/no-conformidades/acciones" },
           {
             titulo: "+ Nueva No Conformidad",
             ruta: "/no-conformidades/nueva",
-            soloGestion: true,
-          },
-        ],
-      },
-      {
-        // Va pegada a No Conformidades: las acciones viven dentro de su
-        // desviacion, pero la pregunta «que esta pendiente y quien lo
-        // debe» no se contesta abriendo quince fichas.
-        titulo: "Acciones Correctivas",
-        ruta: "/acciones",
-        icono: "ListChecks",
-        fase: "operativo",
-        subentradas: [
-          { titulo: "Todos", ruta: "/acciones" },
-          {
-            titulo: "+ Nueva Acción Correctiva",
-            ruta: "/acciones/nueva",
             soloGestion: true,
           },
         ],

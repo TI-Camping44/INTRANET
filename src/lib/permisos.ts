@@ -279,6 +279,14 @@ export const MODULO_POR_RUTA: Record<string, ClaveModulo> = {
   "/auditorias": "auditorias",
   "/cambios": "cambios",
   "/no-conformidades": "no_conformidades",
+  // La vista de acciones pendientes lee `nc_acciones`, cuyas políticas
+  // preguntan por el módulo `acciones`. La búsqueda es por ruta exacta,
+  // así que sin esta línea la entrada del menú se mostraría siempre y la
+  // pantalla volvería vacía para quien no tenga `ver` en ese módulo.
+  "/no-conformidades/acciones": "acciones",
+  // `/acciones` ya solo redirige: el módulo dejó de existir el 15 de
+  // diciembre. La fila de `permisos` SI sigue viva, porque es la que
+  // gobierna `nc_acciones` dentro de la no conformidad.
   "/acciones": "acciones",
   "/reclamos": "reclamos",
   "/satisfaccion": "satisfaccion",

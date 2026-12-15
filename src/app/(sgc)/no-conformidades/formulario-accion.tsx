@@ -9,9 +9,9 @@ import { Tarjeta } from "@/components/ui/tarjeta";
 import { ErrorDeFormulario } from "@/components/ui/error-de-formulario";
 import { AvisoDeCambiosSinGuardar } from "@/components/ui/aviso-cambios-sin-guardar";
 import { responderNoConformidad } from "@/app/(sgc)/no-conformidades/acciones";
-import { CampoAcciones, type AccionInicial } from "@/app/(sgc)/acciones/campo-acciones";
-import { CampoAnalisisHorizontal } from "@/app/(sgc)/acciones/campo-analisis-horizontal";
-import { actualizarRespuesta } from "@/app/(sgc)/acciones/acciones";
+import { CampoAcciones, type AccionInicial } from "@/app/(sgc)/no-conformidades/campo-acciones";
+import { CampoAnalisisHorizontal } from "@/app/(sgc)/no-conformidades/campo-analisis-horizontal";
+import { actualizarRespuesta } from "@/app/(sgc)/no-conformidades/acciones-correctivas";
 
 export interface OpcionNoConformidad {
   id: string;
@@ -20,12 +20,18 @@ export interface OpcionNoConformidad {
 }
 
 /**
- * Alta de una acción correctiva desde el listado transversal.
+ * Alta y edición de la acción correctiva de una desviación.
  *
- * La no conformidad se elige de una lista. Va con el código adelante
- * —NC-2026-007 · Faltante de stock…— y no solo con el título: el código
- * es como se la nombra en las reuniones y en los correos, y con cuarenta
- * desviaciones abiertas buscar por título es leer cuarenta renglones.
+ * LA NO CONFORMIDAD YA NO SE ELIGE: VIENE DADA. Desde el 15 de diciembre
+ * se entra siempre desde la ficha de la desviación —`/no-conformidades/
+ * <id>/accion/nueva`—, así que el desplegable que la pedía quedaba con
+ * una sola opción posible, ya elegida. Un control con una respuesta
+ * posible es un paso que nadie lee y que igual hay que dar. En su lugar
+ * la pantalla dice de qué desviación se trata, que es información y no
+ * una decisión.
+ *
+ * El `prop` sigue siendo una lista y no un objeto suelto porque el
+ * formulario también se usa para editar, y ahí la fuente es la misma.
  *
  * Cualquiera que pueda escribir puede cargar una acción, también sobre
  * una desviación que no está a su nombre. Es lo que pidió Calidad y es lo
@@ -90,10 +96,10 @@ export function FormularioAccion({
 
     if (resultado.exito) {
       toast.success(resultado.mensaje ?? "No conformidad respondida.");
-      // Se va a la acción correctiva y no a la ficha de la desviación:
-      // quien acaba de cargarla suele querer ver cómo quedó el plan, y
-      // eso está acá, no allá.
-      router.push(`/acciones/${inicial?.noConformidadId ?? noConformidadId}`);
+      // A la ficha de la desviación, que desde el 15 de diciembre
+      // muestra la acción correctiva entera abajo: quien acaba de
+      // cargarla quiere ver cómo quedó el plan, y ahora está ahí.
+      router.push(`/no-conformidades/${inicial?.noConformidadId ?? noConformidadId}`);
       router.refresh();
     } else {
       definirError(resultado.error);
@@ -106,30 +112,46 @@ export function FormularioAccion({
     <form onSubmit={enviar}>
       <Tarjeta className="p-5">
         <div className="grid gap-4 sm:grid-cols-2">
-          <GrupoCampo
-            etiqueta="No conformidad"
-            htmlFor="no_conformidad_id"
-            requerido
-            className="sm:col-span-2"
-            ayuda="Se busca por código. Solo se listan las que están abiertas o en tratamiento."
-          >
-            <Seleccion
-              id="no_conformidad_id"
-              value={noConformidadId}
-              onChange={(evento) => definirNoConformidadId(evento.target.value)}
-              required
-              disabled={Boolean(inicial)}
+          {/* LA DESVIACION SE DICE, NO SE ELIGE. Se entra desde su ficha,
+              así que mostrarla como desplegable sería pedir una decisión
+              que ya está tomada. Si alguna vez vuelve a haber más de una
+              opción, el desplegable vuelve solo. */}
+          {noConformidades.length === 1 ? (
+            <div className="sm:col-span-2 rounded-md border border-borde bg-superficie-2 px-3 py-2">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-atenuado-contraste">
+                No conformidad
+              </p>
+              <p className="mt-0.5 text-xs font-medium">
+                <span className="tabular">{noConformidades[0].codigo}</span> ·{" "}
+                {noConformidades[0].titulo}
+              </p>
+            </div>
+          ) : (
+            <GrupoCampo
+              etiqueta="No conformidad"
+              htmlFor="no_conformidad_id"
+              requerido
+              className="sm:col-span-2"
+              ayuda="Se busca por código. Solo se listan las que están abiertas o en tratamiento."
             >
-              <option value="" disabled>
-                Elija la no conformidad
-              </option>
-              {noConformidades.map((nc) => (
-                <option key={nc.id} value={nc.id}>
-                  {nc.codigo} · {nc.titulo}
+              <Seleccion
+                id="no_conformidad_id"
+                value={noConformidadId}
+                onChange={(evento) => definirNoConformidadId(evento.target.value)}
+                required
+                disabled={Boolean(inicial)}
+              >
+                <option value="" disabled>
+                  Elija la no conformidad
                 </option>
-              ))}
-            </Seleccion>
-          </GrupoCampo>
+                {noConformidades.map((nc) => (
+                  <option key={nc.id} value={nc.id}>
+                    {nc.codigo} · {nc.titulo}
+                  </option>
+                ))}
+              </Seleccion>
+            </GrupoCampo>
+          )}
 
           <GrupoCampo
             etiqueta="Descargo"

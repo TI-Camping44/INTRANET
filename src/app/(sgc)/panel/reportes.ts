@@ -246,29 +246,29 @@ export async function obtenerReportes(): Promise<Reporte[]> {
       ],
     },
     {
-      titulo: "Acciones correctivas",
+      titulo: "Acciones pendientes",
       descripcion: "El plan de acción de todas las no conformidades, junto.",
       total: acc.length,
-      modulo: "/acciones?vista=todas",
+      modulo: "/no-conformidades/acciones?vista=todas",
       filas: [
         ...contarPor(
           acc,
           "estado",
           ETIQUETAS_ESTADO_ACCION,
-          (clave) => `/acciones?vista=todas&estado=${clave}`,
+          (clave) => `/no-conformidades/acciones?vista=todas&estado=${clave}`,
         ),
         ...contarPor(
           acc,
           "tipo",
           ETIQUETAS_TIPO_ACCION,
-          (clave) => `/acciones?vista=todas&tipo=${clave}`,
+          (clave) => `/no-conformidades/acciones?vista=todas&tipo=${clave}`,
         ),
         ...(accionesVencidas > 0
           ? [
               {
                 etiqueta: "Vencidas sin ejecutar",
                 cantidad: accionesVencidas,
-                enlace: "/acciones?vista=pendientes&filtro=vencidas",
+                enlace: "/no-conformidades/acciones?vista=pendientes&filtro=vencidas",
                 alerta: true,
               },
             ]

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Trash2 } from "lucide-react";
 import { Boton } from "@/components/ui/boton";
-import { eliminarRespuesta } from "@/app/(sgc)/acciones/acciones";
+import { eliminarRespuesta } from "@/app/(sgc)/no-conformidades/acciones-correctivas";
 
 /**
  * Elimina la acción correctiva entera, con confirmación.
