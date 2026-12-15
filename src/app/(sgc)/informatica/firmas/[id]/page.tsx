@@ -12,6 +12,7 @@ import { FormularioFirma } from "@/app/(sgc)/mis-firmas/formulario-firma";
 import { AccionesDelRegistro } from "./acciones-registro";
 import { EditorFirmantes } from "./editor-firmantes";
 import { EditorRegistro } from "./editor-registro";
+import { HistorialRegistro } from "./historial-registro";
 import { leerAccionesDeNc, leerRegistroConFirmantes } from "@/lib/firmas-servidor";
 import { obtenerPermisos, requerirModulo } from "@/lib/sesion";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
@@ -116,6 +117,11 @@ export default async function PaginaRegistroFirma({ params }: { params: { id: st
       ) : (
         <ListaDeFirmantes firmantes={registro.firmantes} />
       )}
+
+      {/* La bitácora la leen los mismos roles que la pantalla de Bitácora. */}
+      {["administrador_sgc", "auditor", "direccion"].includes(usuario.rol) ? (
+        <HistorialRegistro supabase={supabase} registroId={registro.id} />
+      ) : null}
     </div>
   );
 }

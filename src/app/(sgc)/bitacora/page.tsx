@@ -37,6 +37,8 @@ const TABLAS_CONSULTABLES = [
   "activos",
   "usuarios",
   "procesos",
+  "registros_firma",
+  "registro_firmantes",
 ];
 
 export default async function PaginaBitacora({
