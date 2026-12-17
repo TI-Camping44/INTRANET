@@ -22,6 +22,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Smile,
+  Sparkles,
   TrendingUp,
   GitBranch,
   TriangleAlert,
@@ -70,6 +71,7 @@ const ICONOS: Record<string, LucideIcon> = {
   Wallet,
   FileSignature,
   PenLine,
+  Sparkles,
 };
 
 export function Icono({ nombre, className }: { nombre: string; className?: string }) {

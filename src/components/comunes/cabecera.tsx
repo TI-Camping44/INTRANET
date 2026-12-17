@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Menu as IconoMenu } from "lucide-react";
+import { Menu as IconoMenu, Sparkles } from "lucide-react";
 import { Boton } from "@/components/ui/boton";
 import {
   Dialogo,
@@ -62,6 +62,20 @@ export function Cabecera({
           <BuscadorGlobal />
         </div>
         <div className="flex items-center gap-1">
+          {/* La Consulta con IA va a la vista en todas las pantallas, al lado
+              de la campana: es la forma más corta de llegar a cualquier dato,
+              y un acceso escondido en el menú no se usa. En el celular queda
+              solo el ícono. */}
+          <Link
+            href="/consulta-ia"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primario px-2.5 text-xs font-medium text-primario-contraste
+                       shadow-sm shadow-primario/30 transition-colors hover:bg-primario/90 focus-visible:outline-none
+                       focus-visible:ring-2 focus-visible:ring-anillo focus-visible:ring-offset-2 focus-visible:ring-offset-fondo sm:px-3"
+            title="Consulta con IA: pregunte con sus palabras"
+          >
+            <Sparkles className="size-3.5" aria-hidden />
+            <span className="sr-only sm:not-sr-only">Consulta con IA</span>
+          </Link>
           <CampanaNotificaciones notificaciones={notificaciones} sinLeer={sinLeer} />
           <SelectorTema />
           <MenuUsuario usuario={usuario} />
