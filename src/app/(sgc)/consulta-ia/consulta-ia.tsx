@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Boton } from "@/components/ui/boton";
 import { crearClienteNavegador } from "@/lib/supabase/navegador";
+import { CaraOscarin } from "@/components/comunes/cara-oscarin";
 import {
   CONSULTAS_IA_POR_DIA,
   EJEMPLOS_IA,
@@ -363,7 +364,7 @@ export function ConsultaIA({
                   ) : (
                     <>
                       <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-atenuado-contraste">
-                        <span className="leading-none" aria-hidden>👨🏽‍🦲</span> Oscarin
+                        <CaraOscarin tamano={18} /> Oscarin
                       </div>
                       <RespuestaIA texto={m.texto} />
                     </>
@@ -467,14 +468,12 @@ function Bienvenida({ nombre, alElegir }: { nombre: string; alElegir: (texto: st
     <div className="relative overflow-hidden rounded-xl border border-borde bg-tarjeta px-5 py-8 text-center sm:px-10">
       <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 size-72 -translate-x-1/2 rounded-full bg-primario/15 blur-3xl" />
       <div className="relative">
-        <span className="mx-auto mb-3 flex size-11 items-center justify-center rounded-full bg-primario text-primario-contraste shadow-lg shadow-primario/30">
-          <span className="text-2xl leading-none" aria-hidden>👨🏽‍🦲</span>
-        </span>
+        <CaraOscarin tamano={64} className="mx-auto mb-3 shadow-lg shadow-primario/30 ring-2" />
         <h2 className="text-lg font-semibold tracking-tight">
           {nombre ? `${nombre.split(" ")[0]}, ¿qué necesita saber?` : "¿Qué necesita saber?"}
         </h2>
         <p className="mx-auto mt-1 max-w-xl text-xs leading-relaxed text-atenuado-contraste">
-          Soy Oscarin {"👨🏽‍🦲"}. Pregúnteme con sus palabras: busco en toda la Intranet —calidad, tickets, activos, personas, proveedores, Tesorería, Comex, Flota y el Histórico Hansa—
+          Soy Oscarin. Pregúnteme con sus palabras: busco en toda la Intranet —calidad, tickets, activos, personas, proveedores, Tesorería, Comex, Flota y el Histórico Hansa—
           y le respondo con enlaces a cada registro. Solo veo lo que usted puede ver.
         </p>
         <div className="mx-auto mt-5 grid max-w-2xl gap-2 sm:grid-cols-2">

@@ -44,7 +44,7 @@ export default async function PaginaConsultaIA({ searchParams }: { searchParams:
   return (
     <div className="mx-auto max-w-6xl">
       <EncabezadoPagina
-        titulo="👨🏽‍🦲 Oscarin · Consulta con IA"
+        titulo="Oscarin · Consulta con IA"
         descripcion="Pregúntele a Oscarin con sus palabras: busca en toda la Intranet y le responde con enlaces a cada registro. Solo consulta, no cambia nada, y solo ve lo que su rol puede ver."
       />
       <ConsultaIA

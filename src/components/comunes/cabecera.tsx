@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialogo";
 import { BuscadorGlobal } from "@/components/comunes/buscador-global";
 import { CampanaNotificaciones } from "@/components/comunes/campana-notificaciones";
+import { CaraOscarin } from "@/components/comunes/cara-oscarin";
 import { LogotipoCompleto } from "@/components/comunes/logotipo";
 import { MenuUsuario } from "@/components/comunes/menu-usuario";
 import { NavegacionLateral } from "@/components/comunes/navegacion-lateral";
@@ -74,7 +75,7 @@ export function Cabecera({
             title="Oscarin, la consulta con IA: pregúntele con sus palabras"
           >
             {/* Oscarin es el nombre del asistente de IA en todos los sistemas de TI (pedido del Responsable de TI, 19/12/2026). */}
-            <span className="text-sm leading-none" aria-hidden>👨🏽‍🦲</span>
+            <CaraOscarin tamano={20} className="ring-primario-contraste/70" />
             <span className="sr-only sm:not-sr-only">Oscarin</span>
           </Link>
           <CampanaNotificaciones notificaciones={notificaciones} sinLeer={sinLeer} />
