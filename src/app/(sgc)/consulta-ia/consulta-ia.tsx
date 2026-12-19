@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { History, Loader2, Paperclip, Plus, Search, SendHorizontal, Sparkles, Trash2, X } from "lucide-react";
+import ImagenNext from "next/image";
+import { History, Loader2, Paperclip, Plus, Search, SendHorizontal, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Boton } from "@/components/ui/boton";
@@ -502,11 +503,10 @@ function Buscando() {
   }, []);
   const etapa = segundos < 6 ? "Entendiendo la pregunta…" : segundos < 20 ? "Buscando en la Intranet…" : segundos < 45 ? "Revisando los registros encontrados…" : "Armando la respuesta…";
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-borde bg-tarjeta p-4">
-      <span className="relative flex size-8 items-center justify-center rounded-full bg-primario/10">
-        <Sparkles className="size-4 animate-pulse text-primario" />
-      </span>
-      <div className="text-xs">
+    <div role="status" className="flex items-end gap-3">
+      {/* Oscarin pensando en su butaca alta: el mismo dibujo de la app de Oscarin y de los informes */}
+      <ImagenNext src="/oscarin-pensando.svg" alt="" aria-hidden width={84} height={103} unoptimized className="shrink-0" />
+      <div className="mb-5 rounded-lg border border-borde bg-tarjeta p-3 text-xs">
         <p className="font-medium">{etapa}</p>
         <p className="text-atenuado-contraste">{segundos} s · puede tardar hasta un minuto en consultas grandes.</p>
       </div>

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 270" role="img" aria-label="Oscarin pensando">
+  <style>
+    .burbuja { animation: latido 1.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .b2 { animation-delay: .25s; } .b3 { animation-delay: .5s; }
+    .cuerpo { animation: respira 3s ease-in-out infinite; }
+    .pie { animation: balanceo 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
+    @keyframes latido { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1); } }
+    @keyframes respira { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+    @keyframes balanceo { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(6deg); } }
+    @media (prefers-reduced-motion: reduce) { .burbuja, .cuerpo, .pie { animation: none; } .burbuja { opacity: .8; } }
+  </style>
+  <defs>
+    <linearGradient id="cromo" x1="0" x2="1">
+      <stop offset="0" stop-color="#7C828C"/><stop offset=".5" stop-color="#D5D9DF"/><stop offset="1" stop-color="#7C828C"/>
+    </linearGradient>
+    <linearGradient id="piel2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B9805A"/><stop offset="1" stop-color="#A26B48"/>
+    </linearGradient>
+  </defs>
+
+  <!-- sombra en el piso -->
+  <ellipse cx="110" cy="262" rx="52" ry="5" fill="#000" opacity=".18"/>
+
+  <!-- butaca alta: patas cromadas, aro para los pies y asiento acolchado -->
+  <g stroke="url(#cromo)" stroke-linecap="round">
+    <line x1="88" y1="170" x2="72" y2="260" stroke-width="5"/>
+    <line x1="132" y1="170" x2="148" y2="260" stroke-width="5"/>
+    <line x1="110" y1="172" x2="110" y2="260" stroke-width="5"/>
+  </g>
+  <ellipse cx="110" cy="226" rx="31" ry="7" fill="none" stroke="url(#cromo)" stroke-width="4"/>
+  <rect x="104" y="160" width="12" height="16" rx="3" fill="#8A9099"/>
+
+  <g class="cuerpo">
+    <!-- asiento -->
+    <ellipse cx="110" cy="163" rx="44" ry="9" fill="#14161B"/>
+    <ellipse cx="110" cy="159" rx="44" ry="9" fill="#2A2D34"/>
+    <ellipse cx="110" cy="158" rx="38" ry="6" fill="#E01E37"/>
+
+    <!-- piernas: muslos sobre el asiento, pies apoyados en el aro -->
+    <path d="M82 146 C80 160 84 168 92 172 L98 172 C102 166 104 156 104 146 Z" fill="#2E323B"/>
+    <path d="M138 146 C140 160 136 168 128 172 L122 172 C118 166 116 156 116 146 Z" fill="#2E323B"/>
+    <path d="M90 170 L98 170 L101 220 L89 220 Z" fill="#262A32"/>
+    <g class="pie"><path d="M122 170 L130 170 L133 218 L121 218 Z" fill="#262A32"/>
+      <path d="M119 216 C119 223 138 225 141 220 L139 214 L121 214 Z" fill="#0E0F12"/></g>
+    <path d="M86 218 C84 225 104 227 104 221 L103 214 L88 214 Z" fill="#0E0F12"/>
+
+    <!-- torso: chomba negra -->
+    <path d="M74 150 C72 118 78 96 96 90 L124 90 C142 96 148 118 146 150 C130 156 90 156 74 150 Z" fill="#14151A"/>
+    <path d="M100 90 L110 106 L120 90 Z" fill="#8F5B3B"/>
+    <path d="M96 89 L104 94 L110 106 L101 104 Z M124 89 L116 94 L110 106 L119 104 Z" fill="#23252C"/>
+    <circle cx="131" cy="114" r="6" fill="#fff"/><circle cx="131" cy="114" r="4.2" fill="none" stroke="#E01E37" stroke-width="2"/>
+    <rect x="85" y="110" width="15" height="7" rx="1" fill="#2A2B31" stroke="#9A9CA3" stroke-width="1"/>
+
+    <!-- brazo izquierdo apoyado en la rodilla -->
+    <path d="M142 104 C152 116 152 134 144 146 L134 146 C138 134 138 120 134 110 Z" fill="#14151A"/>
+    <path d="M136 142 C132 152 124 160 116 162 L114 154 C122 150 128 144 132 138 Z" fill="#A86E4A"/>
+    <rect x="120" y="150" width="7" height="9" rx="2" fill="#C9CCD2" transform="rotate(-30 123 154)"/>
+
+    <!-- brazo derecho: codo en la pierna y la mano en el mentón, pensando -->
+    <path d="M80 100 C68 110 68 126 74 136 L86 134 C82 124 82 114 88 106 Z" fill="#14151A"/>
+    <path d="M74 132 C86 124 96 104 100 88 L108 90 C104 108 94 128 84 138 Z" fill="#A86E4A"/>
+    <path d="M70 130 C74 126 84 126 88 132 L86 138 C80 136 76 136 72 138 Z" fill="#14151A"/>
+    <ellipse cx="104" cy="84" rx="8" ry="7" fill="#B07450"/>
+
+    <!-- cabeza -->
+    <ellipse cx="83" cy="58" rx="6" ry="9" fill="#A86E4A"/>
+    <ellipse cx="137" cy="58" rx="6" ry="9" fill="#A86E4A"/>
+    <path d="M84 44 C84 18 136 18 136 44 L136 64 C136 84 124 94 110 94 C96 94 84 84 84 64 Z" fill="url(#piel2)"/>
+    <path d="M84 40 L90 40 L90 60 C87 56 85 50 84 45 Z M136 40 L130 40 L130 60 C133 56 135 50 136 45 Z" fill="#8E8984"/>
+    <path d="M92 76 C98 90 122 90 128 76 C122 86 98 86 92 76 Z" fill="#6E4A33" opacity=".35"/>
+    <!-- cejas, una levantada: está pensando -->
+    <path d="M94 46 C98 42 104 42 108 45" stroke="#2A1C14" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <path d="M113 43 C117 39 123 40 127 44" stroke="#2A1C14" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <!-- mirada hacia arriba, al costado -->
+    <ellipse cx="101" cy="53" rx="4.5" ry="2.6" fill="#F3E8DE"/><ellipse cx="120" cy="53" rx="4.5" ry="2.6" fill="#F3E8DE"/>
+    <circle cx="103" cy="52" r="2.1" fill="#2A1A10"/><circle cx="122" cy="52" r="2.1" fill="#2A1A10"/>
+    <path d="M110 55 L108 66 C110 68 113 68 114 66" stroke="#8E5C3D" stroke-width="1.6" fill="none"/>
+    <!-- boca de costado, pensativa -->
+    <path d="M103 75 C108 73 114 73 118 76" stroke="#5B3524" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    <!-- gorra -->
+    <path d="M82 42 C81 12 139 12 138 42 Z" fill="#17181D"/>
+    <circle cx="110" cy="16" r="2.4" fill="#0E0F12"/>
+    <path d="M80 41 C92 35 128 35 140 41 C134 48 86 48 80 41 Z" fill="#0B0C0F"/>
+    <path d="M102 28 L118 28" stroke="#6B6E76" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- burbujas de pensamiento -->
+  <circle class="burbuja b1" cx="150" cy="34" r="4" fill="#E01E37"/>
+  <circle class="burbuja b2" cx="164" cy="22" r="6" fill="#E01E37"/>
+  <circle class="burbuja b3" cx="184" cy="10" r="8" fill="#E01E37"/>
+</svg>
