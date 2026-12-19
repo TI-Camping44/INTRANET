@@ -6,7 +6,7 @@ import { crearClienteServidor } from "@/lib/supabase/servidor";
 import type { ConversacionCompleta, ConversacionResumida } from "@/lib/consulta-ia";
 import { ConsultaIA } from "./consulta-ia";
 
-export const metadata: Metadata = { title: "Consulta con IA" };
+export const metadata: Metadata = { title: "Oscarin · Consulta con IA" };
 export const dynamic = "force-dynamic";
 
 const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -44,8 +44,8 @@ export default async function PaginaConsultaIA({ searchParams }: { searchParams:
   return (
     <div className="mx-auto max-w-6xl">
       <EncabezadoPagina
-        titulo="Consulta con IA"
-        descripcion="Pregunte con sus palabras: la IA busca en toda la Intranet y le responde con enlaces a cada registro. Solo consulta, no cambia nada, y solo ve lo que su rol puede ver."
+        titulo="👨🏽‍🦲 Oscarin · Consulta con IA"
+        descripcion="Pregúntele a Oscarin con sus palabras: busca en toda la Intranet y le responde con enlaces a cada registro. Solo consulta, no cambia nada, y solo ve lo que su rol puede ver."
       />
       <ConsultaIA
         historialInicial={(lista as ConversacionResumida[] | null) ?? []}

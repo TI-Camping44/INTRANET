@@ -67,7 +67,7 @@ export const NAVEGACION: GrupoNavegacion[] = [
       // módulo en la matriz a propósito, como «Mis firmas»: lo abre
       // cualquiera, y lo que la IA lee lo acota RLS con la sesión de cada
       // persona. También tiene un botón propio en la cabecera.
-      { titulo: "Consulta con IA", ruta: "/consulta-ia", icono: "Sparkles", fase: "operativo" },
+      { titulo: "Oscarin · Consulta con IA", ruta: "/consulta-ia", icono: "Sparkles", fase: "operativo" },
       { titulo: "Directorio", ruta: "/directorio", icono: "Contact", fase: "operativo" },
       // Lo que a la persona le piden firmar. Sin módulo en la matriz a
       // propósito: lo abre cualquiera, y RLS le muestra solo lo suyo.
