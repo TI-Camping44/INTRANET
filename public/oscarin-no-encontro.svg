@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 270" role="img" aria-label="Oscarin no encontró nada">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 270" role="img" aria-label="Oscarin no encontró: se saca la gorra y se queda pensando">
   <style>
   .resp { animation: respira 3s ease-in-out infinite; }
   @keyframes respira { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
 
-  .hombros { animation: hombros 1.6s ease-in-out infinite; }
-  @keyframes hombros { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-5px); } }
-  .preg { transform-box: fill-box; transform-origin: 50% 100%; animation: preg 1.6s ease-in-out infinite; }
-  @keyframes preg { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
+  .rasca { transform-box: view-box; transform-origin: 162px 66px; animation: rasca .5s ease-in-out infinite alternate; }
+  @keyframes rasca { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+  .piensa { animation: piensa 2.4s ease-in-out infinite; }
+  @keyframes piensa { 0%,100% { opacity: .55; transform: translateY(2px); } 50% { opacity: 1; transform: translateY(-2px); } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
   </style>
   <defs>
@@ -26,10 +26,8 @@
     <path d="M96 89 L104 94 L110 106 L101 104 Z M124 89 L116 94 L110 106 L119 104 Z" fill="#23252C"/>
     <circle cx="131" cy="114" r="6" fill="#fff"/><circle cx="131" cy="114" r="4.2" fill="none" stroke="#E01E37" stroke-width="2"/>
     <rect x="85" y="110" width="15" height="7" rx="1" fill="#2A2B31" stroke="#9A9CA3" stroke-width="1"/>
-    <g class="hombros">
-    <path d="M80 102 L66 140" stroke="#A86E4A" stroke-width="12" stroke-linecap="round"/><path d="M80 102 L71.6 124.8" stroke="#14151A" stroke-width="19" stroke-linecap="round"/><path d="M66 140 L44 124" stroke="#B07450" stroke-width="11" stroke-linecap="round"/><circle cx="44 " cy="124" r="7.5" fill="#B07450"/>
-    <path d="M140 102 L154 140" stroke="#A86E4A" stroke-width="12" stroke-linecap="round"/><path d="M140 102 L148.4 124.8" stroke="#14151A" stroke-width="19" stroke-linecap="round"/><path d="M154 140 L176 124" stroke="#B07450" stroke-width="11" stroke-linecap="round"/><circle cx="176 " cy="124" r="7.5" fill="#B07450"/>
-    </g>
+    <path d="M80 102 L66 136" stroke="#A86E4A" stroke-width="12" stroke-linecap="round"/><path d="M80 102 L71.6 122.4" stroke="#14151A" stroke-width="19" stroke-linecap="round"/><path d="M66 136 L58 116" stroke="#B07450" stroke-width="11" stroke-linecap="round"/><circle cx="58 " cy="116" r="7.5" fill="#B07450"/>
+    <g transform="translate(52 118) rotate(-24)"><path d="M-22 6 C-23 -22 23 -22 22 6 Z" fill="#17181D"/><circle cx="0" cy="-16" r="2.2" fill="#0E0F12"/><path d="M-10 -6 L10 -6" stroke="#6B6E76" stroke-width="2" stroke-linecap="round"/><path d="M-24 5 C-14 0 14 0 24 5 C18 13 -18 13 -24 5 Z" fill="#0B0C0F"/></g>
     
     <ellipse cx="83" cy="58" rx="6" ry="9" fill="#A86E4A"/><ellipse cx="137" cy="58" rx="6" ry="9" fill="#A86E4A"/>
     <path d="M84 44 C84 18 136 18 136 44 L136 64 C136 84 124 94 110 94 C96 94 84 84 84 64 Z" fill="url(#piel2)"/>
@@ -41,10 +39,14 @@
     <circle cx="102.5" cy="52.5" r="2.1" fill="#2A1A10"/><circle cx="120.5" cy="52.5" r="2.1" fill="#2A1A10"/>
     <path d="M110 56 L108 66 C110 68 113 68 114 66" stroke="#8E5C3D" stroke-width="1.6" fill="none"/>
     <path d="M101 76 C104 73 107 78 110 75 C113 72 116 77 119 74" stroke="#5B3524" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-    <path d="M82 42 C81 12 139 12 138 42 Z" fill="#17181D"/>
-    <circle cx="110" cy="16" r="2.4" fill="#0E0F12"/>
-    <path d="M80 41 C92 35 128 35 140 41 C134 48 86 48 80 41 Z" fill="#0B0C0F"/>
-    <path d="M102 28 L118 28" stroke="#6B6E76" stroke-width="2" stroke-linecap="round"/>
-    <text class="preg" x="160" y="34" font-family="Arial" font-size="30" font-weight="900" fill="#E01E37">?</text>
+    <path d="M86 40 C88 34 92 32 96 33 M134 40 C132 34 128 32 124 33" stroke="#8E8984" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <ellipse cx="102" cy="27" rx="9" ry="4.5" fill="#fff" opacity=".22" transform="rotate(-18 102 27)"/>
+    <path d="M140 102 L162 66" stroke="#A86E4A" stroke-width="12" stroke-linecap="round"/><path d="M140 102 L153.2 80.4" stroke="#14151A" stroke-width="19" stroke-linecap="round"/>
+    <g class="rasca"><path d="M162 66 L131 26" stroke="#B07450" stroke-width="11" stroke-linecap="round"/><circle cx="131 " cy="26" r="8" fill="#B07450"/></g>
+    <g class="piensa"><g transform="translate(2 12)">
+      <circle cx="80" cy="22" r="3" fill="#C9CDD4"/><circle cx="68" cy="14" r="4.5" fill="#C9CDD4"/>
+      <path d="M18 18 C14 4 30 -2 40 4 C48 -4 64 0 62 12 C70 16 66 30 56 28 C52 36 30 36 26 30 C14 32 10 22 18 18 Z" fill="#fff" stroke="#C9CDD4" stroke-width="2"/>
+      <text x="40" y="25" text-anchor="middle" font-family="Arial" font-size="20" font-weight="900" fill="#E01E37">?</text>
+    </g></g>
   </g>
 </svg>
