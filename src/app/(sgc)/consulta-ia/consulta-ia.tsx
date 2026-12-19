@@ -360,6 +360,10 @@ export function ConsultaIA({
                     m.error ? "border-destructivo/30 bg-destructivo/5 text-xs text-destructivo" : "border-borde bg-tarjeta",
                   )}
                 >
+                  {k === mensajes.length - 1 ? (
+                    <ImagenNext src={`/oscarin-${poseDeRespuesta(m)}.svg`} alt="" aria-hidden width={72} height={88} unoptimized
+                      className="float-right -mr-1 -mt-2 mb-1 ml-3" />
+                  ) : null}
                   {m.error ? (
                     <p>{m.texto}</p>
                   ) : (
@@ -469,7 +473,7 @@ function Bienvenida({ nombre, alElegir }: { nombre: string; alElegir: (texto: st
     <div className="relative overflow-hidden rounded-xl border border-borde bg-tarjeta px-5 py-8 text-center sm:px-10">
       <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 size-72 -translate-x-1/2 rounded-full bg-primario/15 blur-3xl" />
       <div className="relative">
-        <CaraOscarin tamano={64} className="mx-auto mb-3 shadow-lg shadow-primario/30 ring-2" />
+        <ImagenNext src="/oscarin-saluda.svg" alt="" aria-hidden width={96} height={118} unoptimized className="mx-auto mb-2" />
         <h2 className="text-lg font-semibold tracking-tight">
           {nombre ? `${nombre.split(" ")[0]}, ¿qué necesita saber?` : "¿Qué necesita saber?"}
         </h2>
@@ -494,6 +498,15 @@ function Bienvenida({ nombre, alElegir }: { nombre: string; alElegir: (texto: st
   );
 }
 
+/** Pose de Oscarin según lo que respondió: pulgar arriba, no encontró, dato cerrado o festejo. */
+function poseDeRespuesta(m: MensajeIA) {
+  const t = m.texto || "";
+  if (m.error || /no encontr|no hay (datos|registros|resultados|ning)|no aparece|no pude|sin resultados/i.test(t)) return "no-encontro";
+  if (/no se consulta|no tiene acceso|no corresponde/i.test(t)) return "cerrado";
+  if (/super(ó|aron|amos|a) (el|la|los) (objetivo|meta)|por encima (del|de la) (objetivo|meta)|r[eé]cord/i.test(t)) return "festeja";
+  return "listo";
+}
+
 /** La espera se cuenta en segundos: una barra que gira sin decir cuánto va se lee como colgada. */
 function Buscando() {
   const [segundos, setSegundos] = React.useState(0);
@@ -505,7 +518,7 @@ function Buscando() {
   return (
     <div role="status" className="flex items-end gap-3">
       {/* Oscarin pensando en su butaca alta: el mismo dibujo de la app de Oscarin y de los informes */}
-      <ImagenNext src="/oscarin-pensando.svg" alt="" aria-hidden width={84} height={103} unoptimized className="shrink-0" />
+      <ImagenNext src={`/oscarin-${segundos >= 30 ? "reloj" : segundos >= 3 ? "busca-intranet" : "pensando"}.svg`} alt="" aria-hidden width={84} height={103} unoptimized className="shrink-0" />
       <div className="mb-5 rounded-lg border border-borde bg-tarjeta p-3 text-xs">
         <p className="font-medium">{etapa}</p>
         <p className="text-atenuado-contraste">{segundos} s · puede tardar hasta un minuto en consultas grandes.</p>

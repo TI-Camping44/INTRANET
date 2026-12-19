@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 270" role="img" aria-label="Oscarin: listo">
+  <style>
+  .resp { animation: respira 3s ease-in-out infinite; }
+  @keyframes respira { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+
+  .pulgar { transform-box: fill-box; transform-origin: 50% 100%; animation: pulgar 1.2s ease-in-out infinite; }
+  @keyframes pulgar { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+  .brillo { transform-box: fill-box; transform-origin: center; animation: brilla 1.2s ease-in-out infinite; }
+  @keyframes brilla { 0%,100% { opacity: .3; transform: scale(.7) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(20deg); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs>
+    <linearGradient id="piel2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9805A"/><stop offset="1" stop-color="#A26B48"/></linearGradient>
+    
+  </defs>
+  <ellipse cx="110" cy="262" rx="46" ry="5" fill="#000" opacity=".18"/>
+<g class="resp">
+    
+    <path d="M80 164 L107 164 L104 250 L86 250 Z" fill="#2A2E37"/>
+    <path d="M113 164 L140 164 L134 250 L116 250 Z" fill="#2A2E37"/>
+    <path d="M82 248 C78 256 104 258 106 252 L104 246 L86 246 Z" fill="#0E0F12"/>
+    <path d="M114 246 L134 246 L138 252 C140 258 114 258 112 252 Z" fill="#0E0F12"/>
+    <path d="M80 102 L72 138" stroke="#A86E4A" stroke-width="12" stroke-linecap="round"/><path d="M80 102 L75.2 123.6" stroke="#14151A" stroke-width="19" stroke-linecap="round"/><path d="M72 138 L80 168" stroke="#B07450" stroke-width="11" stroke-linecap="round"/><circle cx="80 " cy="168" r="7.5" fill="#B07450"/>
+    
+    <path d="M72 168 C70 130 76 98 96 90 L124 90 C144 98 150 130 148 168 C130 172 90 172 72 168 Z" fill="#14151A"/>
+    <path d="M100 90 L110 106 L120 90 Z" fill="#8F5B3B"/>
+    <path d="M96 89 L104 94 L110 106 L101 104 Z M124 89 L116 94 L110 106 L119 104 Z" fill="#23252C"/>
+    <circle cx="131" cy="114" r="6" fill="#fff"/><circle cx="131" cy="114" r="4.2" fill="none" stroke="#E01E37" stroke-width="2"/>
+    <rect x="85" y="110" width="15" height="7" rx="1" fill="#2A2B31" stroke="#9A9CA3" stroke-width="1"/>
+    <path d="M140 102 L160 134" stroke="#A86E4A" stroke-width="12" stroke-linecap="round"/><path d="M140 102 L152.0 121.2" stroke="#14151A" stroke-width="19" stroke-linecap="round"/>
+    <path d="M160 134 L166 102" stroke="#B07450" stroke-width="11" stroke-linecap="round"/>
+    <g class="pulgar"><rect x="158" y="94" width="16" height="14" rx="5" fill="#B07450"/>
+      <rect x="162" y="80" width="7" height="16" rx="3.5" fill="#B07450"/></g>
+    
+    <ellipse cx="83" cy="58" rx="6" ry="9" fill="#A86E4A"/><ellipse cx="137" cy="58" rx="6" ry="9" fill="#A86E4A"/>
+    <path d="M84 44 C84 18 136 18 136 44 L136 64 C136 84 124 94 110 94 C96 94 84 84 84 64 Z" fill="url(#piel2)"/>
+    <path d="M84 40 L90 40 L90 60 C87 56 85 50 84 45 Z M136 40 L130 40 L130 60 C133 56 135 50 136 45 Z" fill="#8E8984"/>
+    <path d="M92 76 C98 90 122 90 128 76 C122 86 98 86 92 76 Z" fill="#6E4A33" opacity=".35"/>
+    <path d="M94 45 C98 40 104 40 108 44" stroke="#2A1C14" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <path d="M112 44 C116 40 122 40 126 45" stroke="#2A1C14" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <ellipse cx="101" cy="54" rx="4.6" ry="2.7" fill="#F3E8DE"/><ellipse cx="119" cy="54" rx="4.6" ry="2.7" fill="#F3E8DE"/>
+    <circle cx="101" cy="54" r="2.1" fill="#2A1A10"/><circle cx="119" cy="54" r="2.1" fill="#2A1A10"/>
+    <path d="M110 56 L108 66 C110 68 113 68 114 66" stroke="#8E5C3D" stroke-width="1.6" fill="none"/>
+    <path d="M99 72 C104 82 116 82 121 72 Z" fill="#5B3524"/><path d="M102 73 C106 76 114 76 118 73 Z" fill="#fff"/>
+    <path d="M82 42 C81 12 139 12 138 42 Z" fill="#17181D"/>
+    <circle cx="110" cy="16" r="2.4" fill="#0E0F12"/>
+    <path d="M80 41 C92 35 128 35 140 41 C134 48 86 48 80 41 Z" fill="#0B0C0F"/>
+    <path d="M102 28 L118 28" stroke="#6B6E76" stroke-width="2" stroke-linecap="round"/>
+    <path class="brillo" d="M184 70 l3 -9 l3 9 l9 3 l-9 3 l-3 9 l-3 -9 l-9 -3 Z" fill="#FFC531"/>
+  </g>
+</svg>
